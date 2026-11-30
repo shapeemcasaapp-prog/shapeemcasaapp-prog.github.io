@@ -198,25 +198,29 @@ function logout(){delete S.sessao;save();hush();loginScreen()}
 const nick=()=>S.apelido||(S.nome||'').trim().split(/\s+/)[0]||'';
 const hello=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 const SPK='<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>';
-const TTS=window.speechSynthesis||null;
-const FEM=/luciana|francisca|maria|vit[oó]ria|thalita|fernanda|raquel|leila|joana|catarina|helena|camila|brenda|elza|female|feminin|mulher/i;
-const MAS=/felipe|daniel|ant[oô]nio|ricardo|f[aá]bio|donato|j[uú]lio|humberto|macerio|nicolau|valerio|male|masculin|homem/i;
-function pickVoice(kind){
-  if(!TTS)return null;
-  const vs=TTS.getVoices().filter(v=>/^pt/i.test(v.lang));
-  const br=vs.filter(v=>/BR/i.test(v.lang)),pool=br.length?br:vs;
-  const re=kind==='f'?FEM:MAS,other=kind==='f'?MAS:FEM;
-  return pool.find(v=>re.test(v.name))||pool.find(v=>!other.test(v.name))||pool[0]||null;
+const TTS=true;
+/* voz do treinador: áudios gravados (ElevenLabs) + saudação com o nome gerada uma vez por pessoa */
+const AU=new Audio();AU.preload='auto';let AQ=[],AQid=0;
+const vk=v=>v==='f'||v==='m'?v:null;
+function playSeq(items,force,vz){
+  const v=vk(vz||S.voz);if(!v||(!force&&S.voz==='off'))return;
+  const my=++AQid;AQ=items.filter(Boolean).map(x=>typeof x==='string'?'audio/'+v+'/'+x+'.mp3':x.url);
+  const next=()=>{if(my!==AQid)return;const u=AQ.shift();if(!u)return;AU.src=u;const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{})};
+  AU.onended=next;AU.onerror=next;next();
 }
-if(TTS){TTS.getVoices();TTS.onvoiceschanged=()=>TTS.getVoices()}
-function say(text,force){
-  const kind=S.voz;if(!TTS||(!force&&(!kind||kind==='off')))return;
-  try{TTS.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';
-    const k=kind==='off'?'f':kind,v=pickVoice(k);if(v)u.voice=v;
-    // se não houver voz masculina no aparelho, engrossa um pouco a voz padrão
-    u.pitch=k==='m'&&!(v&&MAS.test(v.name))?0.75:1;u.rate=1.02;TTS.speak(u)}catch(e){}
+const hush=()=>{AQid++;AQ=[];try{AU.pause()}catch(e){}};
+const period=()=>{const h=new Date().getHours();return h<12?'bom_dia':h<18?'boa_tarde':'boa_noite'};
+const NC={};
+const ncKey=(t,v)=>'sv1_'+v+'_'+t+'_'+(nick()||'').toLowerCase();
+function nameClip(t,v){const k=ncKey(t,v);if(NC[k])return NC[k];try{const c=localStorage.getItem(k);if(c)return NC[k]={url:c}}catch(e){}return null}
+async function fetchName(t,v){
+  if(!S.sessao||nameClip(t,v))return;const k=ncKey(t,v);
+  try{const r=await fetch(API+'voz',{method:'POST',body:new URLSearchParams({sessao:S.sessao,voz:v,tipo:t})});if(!r.ok)return;
+    const b=await r.blob();if(b.size<1500)return;
+    const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
+    NC[k]={url};try{localStorage.setItem(k,url)}catch(e){}}catch(e){}
 }
-const hush=()=>{try{TTS&&TTS.cancel()}catch(e){}};
+const exKey=(k,c)=>c&&c.low&&(k==='polichinelo'||k==='escalador')?'ex_'+k+'_low':'ex_'+k;
 function nameScreen(after){
   TABS.classList.add('hide');
   APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q">
@@ -238,12 +242,13 @@ function voiceScreen(after){
   const ops=[['f','Voz feminina','Uma treinadora fala com você e conduz o treino'],['m','Voz masculina','Um treinador fala com você e conduz o treino'],['off','Prefiro só ler e ver as imagens','Sem áudio, você segue pelo texto e pelo cronômetro']];
   APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q">
   <h2>${esc(nick())}, como prefere treinar?</h2><p class="mut">Com voz, o treinador te cumprimenta, fala o treino do dia e avisa séries, descanso e contagem. Dá para mudar depois em Progresso.</p>
-  <div class="stack">${ops.map(([k,l,s])=>`<div style="display:flex;gap:10px;align-items:center"><button class="opt ${v===k?'on':''}" data-v="${k}"><span>${l}<small>${s}</small></span></button>${k!=='off'&&TTS?`<button class="spk" data-p="${k}" aria-label="Ouvir exemplo">${SPK}</button>`:''}</div>`).join('')}</div>
-  ${TTS?'':'<p class="fine" style="margin-top:14px">Este navegador não tem voz disponível. Você pode seguir pelo texto normalmente.</p>'}
+  <div class="stack">${ops.map(([k,l,s])=>`<div style="display:flex;gap:10px;align-items:center"><button class="opt ${v===k?'on':''}" data-v="${k}"><span>${l}<small>${s}</small></span></button>${k!=='off'?`<button class="spk" data-p="${k}" aria-label="Ouvir exemplo">${SPK}</button>`:''}</div>`).join('')}</div>
+  <p class="fine" style="margin-top:14px">Toque no alto-falante para ouvir cada voz. Confira se o volume do celular está ligado.</p>
   <div class="nav"><button class="btn" id="next" ${v?'':'disabled'}>Continuar</button></div></div>`;
-  const sample=k=>{const o=S.voz;S.voz=k;say(`${hello()}, ${nick()}! Eu vou te acompanhar nos seus vinte e um dias. Bora treinar?`);S.voz=o};
+  ['f','m'].forEach(x=>fetchName('intro',x));
+  const sample=k=>playSeq([nameClip('intro',k)||'intro'],true,k);
   APP.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>sample(b.dataset.p));
-  APP.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.voz=b.dataset.v;save();if(S.voz!=='off')sample(S.voz);else hush();
+  APP.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.voz=b.dataset.v;save();if(S.voz!=='off'){sample(S.voz);fetchName(period(),S.voz)}else hush();
     APP.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));$('#next').disabled=false});
   $('#next').onclick=after;
 }
@@ -431,8 +436,10 @@ function today(){
   </div>`;
   APP.querySelectorAll('.ex').forEach(b=>b.onclick=()=>detail(d.ex[+b.dataset.i]));
   const st=$('#start');if(st)st.onclick=()=>d.ex.length?player(d):finish(d);
-  const hr=$('#hear');if(hr)hr.onclick=()=>say(ok?greetText(d):`${hello()}, ${nick()}! Você já treinou hoje. O dia ${d.n} libera amanhã.`,true);
-  if(S.greeted!==dayKey(Date.now())+'-'+d.n){S.greeted=dayKey(Date.now())+'-'+d.n;save();if(ok)say(greetText(d))}
+  const greet=()=>[nameClip(period(),S.voz)||period(),ok?'dia_'+d.type:'ja_treinou'];
+  const hr=$('#hear');if(hr)hr.onclick=()=>playSeq(greet(),true,S.voz==='off'?'f':S.voz);
+  if(vk(S.voz))fetchName(period(),S.voz);
+  if(S.greeted!==dayKey(Date.now())+'-'+d.n){S.greeted=dayKey(Date.now())+'-'+d.n;save();if(ok)playSeq(greet())}
 }
 function detail(e){
   const x=EX[e.k],c=calc(S.a);
@@ -456,19 +463,19 @@ function player(d){
     const nxt=seq.slice(i+1).find(x=>x.e);
     if(s.rest){
       let t=s.rest;
-      say(`Descanse ${t} segundos.${nxt?' A seguir: '+lowName(nxt.e.k,c)+'.':''}`);
+      playSeq(['desc_'+t,nxt&&'a_seguir',nxt&&exKey(nxt.e.k,c)]);
       el.innerHTML=`<button class="x" aria-label="Fechar">✕</button><div class="pb" style="margin:auto 0;text-align:center"><p class="mut">Descanso</p><div class="big" id="t">${t}</div>${nxt?`<p class="mut">A seguir: <b style="color:var(--ink)">${esc(lowName(nxt.e.k,c))}</b></p>${anim(nxt.e.k).replace('class="anim"','class="anim" style="border-radius:16px;overflow:hidden;margin:16px 0"')}`:''}<button class="btn ghost" id="skip">Pular descanso</button></div>`;
-      timer=setInterval(()=>{t--;const n=el.querySelector('#t');if(n)n.textContent=t;if(t<=3&&t>0)say(String(t));if(t<=0){i++;show()}},1000);
+      timer=setInterval(()=>{t--;const n=el.querySelector('#t');if(n)n.textContent=t;if(t<=3&&t>0)playSeq(['n'+t]);if(t<=0){i++;show()}},1000);
       el.querySelector('#skip').onclick=()=>{i++;show()};
     }else{
       const e=s.e,timed=e.rx.kind==='t';
       const lab=d.mode==='circuito'?'Volta':'Série';
-      say(`${lowName(e.k,c)}. ${lab} ${s.set} de ${s.of}. ${timed?e.rx.v+' segundos. Toque em iniciar quando estiver pronto.':e.rx.txt.split(' ')[0].replace('–',' a ')+' repetições'+(UNI.includes(e.k)?' cada perna':'')+'.'}${s.set===1&&i===0?' Bom treino, '+nick()+'!':''}`);
+      {const m=String(e.rx.txt).match(/(\d+)\D+(\d+)/);playSeq([exKey(e.k,c),(d.mode==='circuito'?'volta_':'serie_')+s.set+'_'+s.of,timed?'seg_'+e.rx.v:(m&&'rep_'+m[1]+'_'+m[2]),UNI.includes(e.k)&&'cada_perna',timed&&'iniciar',s.set===1&&i===0&&'bom_treino'])}
       el.innerHTML=`<button class="x" aria-label="Fechar">✕</button><span class="pill cnt">${d.mode==='circuito'?'Volta':'Série'} ${s.set} de ${s.of}</span>${anim(e.k)}<div class="pb"><h2>${esc(lowName(e.k,c))}</h2><div class="big" id="t">${timed?e.rx.v+'s':e.rx.txt.split(' ')[0]}</div><p class="mut" style="text-align:center;margin:-4px 0 14px">${timed?'segure / mantenha o ritmo':'repetições'+(UNI.includes(e.k)?' cada perna':'')}</p><button class="btn" id="ok">${timed?'Iniciar':'Feito'}</button><p class="fine" style="text-align:center;margin:10px 0 0">${esc(EX[e.k].s[2]||'')}</p></div>`;
       const ok=el.querySelector('#ok');
       ok.onclick=()=>{if(!timed){i++;show();return}
-        let t=e.rx.v;ok.disabled=true;ok.textContent='Valendo!';say('Valendo!');
-        timer=setInterval(()=>{t--;el.querySelector('#t').textContent=t+'s';if(t===10)say('Faltam dez segundos.');if(t<=3&&t>0)say(String(t));if(t<=0){i++;show()}},1000)};
+        let t=e.rx.v;ok.disabled=true;ok.textContent='Valendo!';playSeq(['valendo']);
+        timer=setInterval(()=>{t--;el.querySelector('#t').textContent=t+'s';if(t===10)playSeq(['faltam10']);if(t<=3&&t>0)playSeq(['n'+t]);if(t<=0){i++;show()}},1000)};
     }
     el.querySelector('.x').onclick=close;
   }
@@ -478,7 +485,7 @@ function finish(d){
   S.done[d.n]=Date.now();save();
   TABS.classList.add('hide');
   const n=Object.keys(S.done).length;
-  say(`Parabéns, ${nick()}! Dia ${d.n} concluído. ${n<21?'Faltam '+(21-n)+' dias. Até amanhã!':'Você fechou os vinte e um dias!'}`);
+  playSeq([n<21?'fim_dia':'fim_21']);
   APP.innerHTML=`<div class="wrap stack" style="text-align:center;padding-top:30px"><div class="confetti">DIA ${d.n}</div><h1>Mandou bem, ${esc(nick())}!</h1><p class="mut">${n} de 21 dias feitos. ${n<21?'O próximo treino libera amanhã.':''}</p><div class="bar"><i style="width:${n/21*100}%"></i></div><button class="btn" id="b">Ver meu plano</button></div>`;
   $('#b').onclick=()=>go('plano');
 }
