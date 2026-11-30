@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape em Casa · 21 dias</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f19">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: treinador direto e acolhedor, app de bolso.
+   IDEA: um cartão de treino de academia que vira app: avaliação, plano de 21 dias, check diário.
+   PICTURE: o personagem anatômico de cada exercício alternando início e fim, grande.
+   COLOUR and TYPE: noite #0b0f19, cartão #141a29, laranja #ff5a36, azul #4aa3ff; Anton + Fira Sans.
+   LAYOUT: coluna de celular (máx. 480px), barra inferior com Hoje / Plano / Progresso. */
+:root{color-scheme:dark;--bg:#0b0f19;--card:#141a29;--card2:#1b2336;--line:#26304a;--ink:#eef2fb;--mut:#97a3bf;--acc:#ff5a36;--blue:#4aa3ff;--ok:#36d399}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#05070d;color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:480px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;padding-bottom:84px;overflow-x:clip}
+.top{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
+.logo{font-family:Anton,sans-serif;font-size:22px;letter-spacing:.5px}.logo b{color:var(--acc);font-weight:400}
+.top .sp{flex:1}
+.pill{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:99px}
+.wrap{padding:8px 20px 24px}
+h1,h2,h3{font-family:Anton,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:40px}h2{font-size:28px}h3{font-size:20px}
+.mut{color:var(--mut)}.acc{color:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.stack>*+*{margin-top:12px}
+/* quiz */
+.bar{height:6px;background:var(--card2);border-radius:9px;overflow:hidden;margin:6px 0 22px}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
+.q h2{margin-bottom:6px}.q p{margin:0 0 18px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:12px 16px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;font-size:16px;font-weight:500}
+.opt small{display:block;color:var(--mut);font-weight:400;font-size:13.5px}
+.opt.on{border-color:var(--acc);background:#2a1712}
+.opt .ic{width:38px;height:38px;flex:none;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-family:Anton;font-size:17px;color:var(--acc)}
+.sex{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sex .opt{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;min-height:0;text-align:center}
+.sex .opt img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#111}
+.sex .opt span{padding:12px;font-weight:600}
+.num{display:flex;align-items:baseline;gap:10px;justify-content:center;margin:26px 0 8px}
+.num input{width:150px;font:400 60px Anton,sans-serif;text-align:center;background:transparent;border:0;border-bottom:2px solid var(--line);color:var(--ink);padding:0 0 4px}
+.num span{font-size:20px;color:var(--mut)}
+.num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.num input{-moz-appearance:textfield}.num input:focus{outline:0;border-bottom-color:var(--acc)}
+.err{color:#ff8a70;font-size:14px;text-align:center;min-height:21px}
+.nav{display:flex;gap:10px;margin-top:22px}.nav .btn.ghost{width:110px;flex:none}
+/* análise */
+.ring{width:150px;height:150px;margin:40px auto 20px;border-radius:50%;background:conic-gradient(var(--acc) var(--p,0%),var(--card2) 0);display:grid;place-items:center}
+.ring b{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:400 34px Anton}
+/* resultado */
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi .card{padding:16px}.kpi .v{font:400 38px/1 Anton;margin:6px 0 4px}.kpi .l{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--card2)}
+.scale{position:relative;height:10px;border-radius:9px;background:linear-gradient(90deg,#4aa3ff 0 18%,#36d399 18% 45%,#ffc145 45% 65%,#ff5a36 65%);margin:16px 0 6px}
+.scale i{position:absolute;top:-6px;width:4px;height:22px;background:#fff;border-radius:3px;transform:translateX(-2px)}
+.sl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
+.warn{background:#2a1712;border:1px solid #6b2a1d;border-radius:16px;padding:14px 16px;font-size:14.5px}
+ul.plain{margin:8px 0 0;padding-left:20px}ul.plain li{margin:4px 0}
+/* plano */
+.grid21{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.d{aspect-ratio:1;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font:400 18px Anton;position:relative;color:var(--mut)}
+.d.done{background:var(--acc);border-color:var(--acc);color:#fff}
+.d.today{border:2px solid var(--blue);color:var(--ink)}
+.d.lock{opacity:.45}
+.d small{position:absolute;bottom:3px;font:500 9px "Fira Sans";color:inherit;opacity:.8}
+.wk{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
+/* hoje */
+.hero{border-radius:22px;overflow:hidden;position:relative;background:#0e1220;border:1px solid var(--line)}
+.anim{position:relative;aspect-ratio:4/3;background:#0d0f14}
+.anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.anim img.b{animation:swap 2.4s infinite}
+@keyframes swap{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.anim img.b{animation:none;opacity:0}}
+.hero .ov{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(5,7,13,.92))}
+.ex{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;text-align:left;width:100%}
+.ex .anim{border-radius:12px;overflow:hidden;aspect-ratio:1}
+.ex b{display:block;font-weight:600}.ex .rx{color:var(--acc);font-weight:600;font-size:14.5px}
+.ex .ms{font-size:12.5px;color:var(--mut)}
+.chk{display:inline-flex;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);align-items:center;justify-content:center;font-size:14px}
+.chk.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+/* player */
+.player{position:fixed;inset:0;z-index:20;background:var(--bg);max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+.player .anim{aspect-ratio:auto;flex:1;min-height:260px}
+.player .pb{padding:18px 20px 26px}
+.big{font:400 64px/1 Anton;text-align:center;margin:8px 0}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14.5px}.steps li{margin:3px 0}
+.x{position:absolute;top:14px;right:14px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,14,25,.75);font-size:20px}
+.cnt{position:absolute;top:18px;left:18px;z-index:3}
+/* progresso */
+.chart{height:150px;position:relative}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;gap:10px}.row input{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:16px;padding:0 14px}
+.row .btn{width:auto;padding:0 20px}
+/* barra inferior */
+.tabs{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(11,15,25,.96);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:10;backdrop-filter:blur(8px)}
+.tabs button{border:0;background:none;min-height:54px;font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
+.tabs button.on{color:var(--ink)}.tabs button.on svg{stroke:var(--acc)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hide{display:none!important}
+.fine{font-size:12.5px;color:var(--mut)}
+.field{display:block;margin-top:16px}.field span{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.field input{width:100%;min-height:54px;padding:12px 16px;font:500 18px "Fira Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px}
+.field input:focus{border-color:var(--acc);outline:0}
+.coach{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#2a1712,var(--card));border:1px solid #4a2a20;border-radius:20px;padding:14px 16px}
+.coach .av{width:40px;height:40px;flex:none;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:400 18px Anton}
+.coach p{margin:0;font-size:15px}.coach b{color:var(--ink)}
+.spk{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center}
+.spk svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.confetti{font:400 90px/1 Anton;color:var(--acc);text-align:center;margin-top:30px}
+</style>
+<script src="ex.js"></script>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabs hide" id="tabs">
+  <button data-t="hoje"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Hoje</button>
+  <button data-t="plano"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plano 21 dias</button>
+  <button data-t="perfil"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 4 7-9"/><path d="M15 8h5v5"/></svg>Progresso</button>
+</nav>
+<script>
+{
+const $=s=>document.querySelector(s);
+const APP=$('#app'),TABS=$('#tabs');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='shapeEmCasa21';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const DEMO=location.hash==='#demo';
+
+/* ---------- imagens ---------- */
+const img=(k,t)=>`img/${S.a&&S.a.sexo==='f'?'f':'m'}/${k}_${t}.jpg`;
+const anim=k=>`<div class="anim"><img alt="" src="${img(k,'inicio')}" onerror="this.onerror=null;this.src=this.src.replace('/f/','/m/')"><img class="b" alt="" src="${img(k,'fim')}" onerror="this.onerror=null;this.src=this.src.replace('/f/','/m/')"></div>`;
+
+/* ---------- acesso (login) ---------- */
+const API='https://escolamisticaia.app.n8n.cloud/webhook/shape/';
+const post=(p,b)=>fetch(API+p,{method:'POST',body:new URLSearchParams(b)}).then(r=>r.json());
+const authShell=(title,sub,body)=>`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q"><h2>${title}</h2><p class="mut">${sub}</p>${body}</div>`;
+function setSession(j){S.sessao=j.sessao;S.email=j.email;if(j.nome&&!S.nome)S.nome=j.nome;if(j.apelido&&!S.apelido)S.apelido=j.apelido;save()}
+function afterLogin(){try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(S.a&&S.plan){S.voz?go('hoje'):voiceScreen(()=>go('hoje'))}else welcome()}
+function loginScreen(msg){
+  TABS.classList.add('hide');
+  APP.innerHTML=authShell('Entrar','Use o e-mail da compra e a senha que você criou.',`
+  <label class="field"><span>E-mail</span><input id="le" type="email" inputmode="email" autocomplete="email" value="${esc(S.email||'')}"></label>
+  <label class="field"><span>Senha</span><input id="ls" type="password" autocomplete="current-password"></label>
+  <div class="err" id="nerr">${esc(msg||'')}</div>
+  <div class="nav"><button class="btn" id="go">Entrar</button></div>
+  <button class="btn ghost" id="fg" style="margin-top:12px">Esqueci a senha</button>
+  <p class="fine" style="text-align:center;margin-top:18px">Ainda não tem acesso? <a href="../" style="color:var(--acc)">Conheça o Shape em Casa</a></p>`);
+  const le=$('#le'),ls=$('#ls'),bt=$('#go');(S.email?ls:le).focus();
+  [le,ls].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')bt.click()});
+  bt.onclick=async()=>{const em=le.value.trim().toLowerCase(),pw=ls.value;
+    if(!em||!pw){$('#nerr').textContent='Preencha e-mail e senha.';return}
+    bt.disabled=true;bt.textContent='Entrando...';
+    try{const j=await post('login',{email:em,senha:pw});
+      if(j.ok){setSession(j);afterLogin();return}
+      $('#nerr').textContent=j.erro||'E-mail ou senha incorretos.'}
+    catch(e){$('#nerr').textContent='Sem conexão. Confira sua internet e tente de novo.'}
+    bt.disabled=false;bt.textContent='Entrar'};
+  $('#fg').onclick=async()=>{const em=le.value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('#nerr').textContent='Digite o e-mail da compra acima e toque de novo em "Esqueci a senha".';le.focus();return}
+    $('#fg').disabled=true;
+    try{await post('esqueci',{email:em});$('#nerr').style.color='var(--ok)';$('#nerr').textContent='Se esse e-mail tiver uma compra, enviamos um link para criar nova senha. Olhe também o spam.'}
+    catch(e){$('#nerr').textContent='Sem conexão. Tente de novo.'}
+    $('#fg').disabled=false};
+}
+async function senhaScreen(token){
+  TABS.classList.add('hide');
+  APP.innerHTML=authShell('Liberando seu acesso...','Só um instante.','');
+  let info;try{info=await post('acesso',{token})}catch(e){info={ok:false,erro:'Sem conexão. Confira sua internet e abra o link de novo.'}}
+  if(!info.ok){loginScreen(info.erro);return}
+  APP.innerHTML=authShell(`Bem-vindo(a), ${esc(info.apelido||info.nome)}!`,'Seu pagamento foi aprovado. Crie uma senha para entrar no app sempre que quiser.',`
+  <label class="field"><span>E-mail</span><input value="${esc(info.email)}" disabled></label>
+  <label class="field"><span>Crie uma senha (mínimo 6 caracteres)</span><input id="s1" type="password" autocomplete="new-password"></label>
+  <label class="field"><span>Repita a senha</span><input id="s2" type="password" autocomplete="new-password"></label>
+  <div class="err" id="nerr"></div>
+  <div class="nav"><button class="btn" id="go">Criar senha e entrar</button></div>`);
+  const bt=$('#go');$('#s1').focus();$('#s2').onkeydown=e=>{if(e.key==='Enter')bt.click()};
+  bt.onclick=async()=>{const a=$('#s1').value,b=$('#s2').value;
+    if(a.length<6){$('#nerr').textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+    if(a!==b){$('#nerr').textContent='As duas senhas não são iguais.';return}
+    bt.disabled=true;bt.textContent='Criando...';
+    try{const j=await post('senha',{token,senha:a});
+      if(j.ok){if(S.email&&S.email!==j.email){S={}}S.nome=j.nome;S.apelido=j.apelido;setSession(j);afterLogin();return}
+      $('#nerr').textContent=j.erro||'Não foi possível criar a senha.'}
+    catch(e){$('#nerr').textContent='Sem conexão. Tente de novo.'}
+    bt.disabled=false;bt.textContent='Criar senha e entrar'};
+}
+function logout(){delete S.sessao;save();hush();loginScreen()}
+
+/* ---------- nome e voz do treinador ---------- */
+const nick=()=>S.apelido||(S.nome||'').trim().split(/\s+/)[0]||'';
+const hello=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+const SPK='<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>';
+const TTS=window.speechSynthesis||null;
+const FEM=/luciana|francisca|maria|vit[oó]ria|thalita|fernanda|raquel|leila|joana|catarina|helena|camila|brenda|elza|female|feminin|mulher/i;
+const MAS=/felipe|daniel|ant[oô]nio|ricardo|f[aá]bio|donato|j[uú]lio|humberto|macerio|nicolau|valerio|male|masculin|homem/i;
+function pickVoice(kind){
+  if(!TTS)return null;
+  const vs=TTS.getVoices().filter(v=>/^pt/i.test(v.lang));
+  const br=vs.filter(v=>/BR/i.test(v.lang)),pool=br.length?br:vs;
+  const re=kind==='f'?FEM:MAS,other=kind==='f'?MAS:FEM;
+  return pool.find(v=>re.test(v.name))||pool.find(v=>!other.test(v.name))||pool[0]||null;
+}
+if(TTS){TTS.getVoices();TTS.onvoiceschanged=()=>TTS.getVoices()}
+function say(text,force){
+  const kind=S.voz;if(!TTS||(!force&&(!kind||kind==='off')))return;
+  try{TTS.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';
+    const k=kind==='off'?'f':kind,v=pickVoice(k);if(v)u.voice=v;
+    // se não houver voz masculina no aparelho, engrossa um pouco a voz padrão
+    u.pitch=k==='m'&&!(v&&MAS.test(v.name))?0.75:1;u.rate=1.02;TTS.speak(u)}catch(e){}
+}
+const hush=()=>{try{TTS&&TTS.cancel()}catch(e){}};
+function nameScreen(after){
+  TABS.classList.add('hide');
+  APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q">
+  <h2>Antes de começar, como você se chama?</h2><p class="mut">Seu treinador vai te chamar pelo nome todos os dias.</p>
+  <label class="field"><span>Seu nome</span><input id="nm" autocomplete="name" maxlength="60" placeholder="Ex.: Júlio César Souza" value="${esc(S.nome||'')}"></label>
+  <label class="field"><span>Como você prefere ser chamado(a)?</span><input id="ap" autocomplete="nickname" maxlength="30" placeholder="Ex.: Júlio, Ju, Seu Júlio" value="${esc(S.apelido||'')}"></label>
+  <div class="err" id="nerr"></div>
+  <div class="nav"><button class="btn" id="next">Continuar</button></div></div>`;
+  const nm=$('#nm'),ap=$('#ap');nm.focus();
+  nm.oninput=()=>{if(!ap.dataset.t)ap.placeholder=nm.value.trim().split(/\s+/)[0]||'Ex.: Júlio, Ju, Seu Júlio'};
+  ap.oninput=()=>{ap.dataset.t=1};
+  [nm,ap].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')$('#next').click()});
+  $('#next').onclick=()=>{const n=nm.value.trim();if(n.length<2){$('#nerr').textContent='Digite seu nome para continuar.';return}
+    S.nome=n;S.apelido=ap.value.trim()||n.split(/\s+/)[0];save();after()};
+}
+function voiceScreen(after){
+  TABS.classList.add('hide');
+  const v=S.voz;
+  const ops=[['f','Voz feminina','Uma treinadora fala com você e conduz o treino'],['m','Voz masculina','Um treinador fala com você e conduz o treino'],['off','Prefiro só ler e ver as imagens','Sem áudio, você segue pelo texto e pelo cronômetro']];
+  APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q">
+  <h2>${esc(nick())}, como prefere treinar?</h2><p class="mut">Com voz, o treinador te cumprimenta, fala o treino do dia e avisa séries, descanso e contagem. Dá para mudar depois em Progresso.</p>
+  <div class="stack">${ops.map(([k,l,s])=>`<div style="display:flex;gap:10px;align-items:center"><button class="opt ${v===k?'on':''}" data-v="${k}"><span>${l}<small>${s}</small></span></button>${k!=='off'&&TTS?`<button class="spk" data-p="${k}" aria-label="Ouvir exemplo">${SPK}</button>`:''}</div>`).join('')}</div>
+  ${TTS?'':'<p class="fine" style="margin-top:14px">Este navegador não tem voz disponível. Você pode seguir pelo texto normalmente.</p>'}
+  <div class="nav"><button class="btn" id="next" ${v?'':'disabled'}>Continuar</button></div></div>`;
+  const sample=k=>{const o=S.voz;S.voz=k;say(`${hello()}, ${nick()}! Eu vou te acompanhar nos seus vinte e um dias. Bora treinar?`);S.voz=o};
+  APP.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>sample(b.dataset.p));
+  APP.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.voz=b.dataset.v;save();if(S.voz!=='off')sample(S.voz);else hush();
+    APP.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));$('#next').disabled=false});
+  $('#next').onclick=after;
+}
+function greetText(d){
+  const n=nick();
+  if(!d)return `${hello()}, ${n}! Você concluiu os vinte e um dias. Parabéns!`;
+  if(d.type==='off')return `${hello()}, ${n}! Hoje é o dia ${d.n}, dia de descanso. Durma bem e beba bastante água.`;
+  if(d.type==='mob')return `${hello()}, ${n}! Hoje é o dia ${d.n}: ${d.walk} minutos de caminhada e alongamento.`;
+  return `${hello()}, ${n}! Hoje é o dia ${d.n}: ${d.name.toLowerCase().replace('+','e')}. São ${d.ex.length} exercícios, começando por ${lowName(d.ex[0].k,calc(S.a)).toLowerCase()}. Vamos nessa?`;
+}
+
+/* ---------- quiz ---------- */
+const Q=[
+ {id:'sexo',t:'Para quem é o treino?',d:'Assim mostramos os exercícios com o personagem certo.',type:'sex'},
+ {id:'obj',t:'Qual é o seu principal objetivo?',type:'opt',o:[['perder','Perder gordura','Secar e ficar mais leve'],['musculo','Ganhar músculo','Mais força e volume'],['definir','Definir e tonificar','Corpo mais firme'],['energia','Ter mais disposição','Sair do sedentarismo']]},
+ {id:'idade',t:'Quantos anos você tem?',type:'num',u:'anos',min:16,max:80},
+ {id:'altura',t:'Qual é a sua altura?',type:'num',u:'cm',min:130,max:220},
+ {id:'peso',t:'Qual é o seu peso atual?',type:'num',u:'kg',min:35,max:250,step:.1},
+ {id:'meta',t:'E o peso que você gostaria de ter?',d:'Se não sabe, repita o peso atual.',type:'num',u:'kg',min:35,max:250,step:.1},
+ {id:'nivel',t:'Como está sua forma física hoje?',type:'opt',o:[['ini','Iniciante','Parado(a) ou treino há menos de 6 meses'],['int','Intermediário','Treino com frequência há 6 meses ou mais'],['ava','Avançado','Faço flexões e agachamentos com facilidade']]},
+ {id:'sente',t:'Como você se sente no dia a dia?',type:'opt',o:[['cansado','Cansado(a) e sem energia','Até tarefas simples pesam'],['ok','Ok, mas poderia ser melhor','Disposição oscila'],['bem','Com energia','Quero um desafio']]},
+ {id:'desc',t:'Você sente algum desses desconfortos?',d:'Pode marcar mais de um.',type:'multi',o:[['ar','Falta de ar ao subir escadas'],['costas','Dor nas costas'],['joelho','Dor nos joelhos'],['nenhum','Nenhum']]},
+ {id:'local',t:'Onde você vai treinar?',type:'opt',o:[['sem','Em casa, sem equipamento','Só com o peso do corpo'],['halter','Em casa, com halteres','Um par de halteres']]},
+ {id:'tempo',t:'Quanto tempo por dia você tem?',type:'opt',o:[['20','15 a 20 minutos','Treino rápido'],['30','30 minutos','O mais comum'],['45','45 minutos ou mais','Treino completo']]},
+ {id:'saude',t:'Alguma dessas condições se aplica a você?',d:'Pode marcar mais de uma.',type:'multi',o:[['coracao','Problema no coração ou dor no peito'],['pressao','Pressão alta sem controle'],['gestante','Gestante ou pós-parto recente'],['lesao','Lesão ou cirurgia recente'],['nenhuma','Nenhuma']]},
+];
+let qi=0,ans={};
+function quiz(){
+  TABS.classList.add('hide');
+  const q=Q[qi];const v=ans[q.id];
+  let body='';
+  if(q.type==='sex'){
+    body=`<div class="sex">${[['m','Homem'],['f','Mulher']].map(([k,l])=>`<button class="opt ${v===k?'on':''}" data-v="${k}"><img alt="" src="img/${k}/agachamento_inicio.jpg" onerror="this.onerror=null;this.src='img/m/agachamento_inicio.jpg'"><span>${l}</span></button>`).join('')}</div>`;
+  }else if(q.type==='opt'){
+    body=`<div class="stack">${q.o.map(([k,l,s],i)=>`<button class="opt ${v===k?'on':''}" data-v="${k}"><span class="ic">${i+1}</span><span>${l}<small>${s}</small></span></button>`).join('')}</div>`;
+  }else if(q.type==='multi'){
+    const a=v||[];
+    body=`<div class="stack">${q.o.map(([k,l])=>`<button class="opt ${a.includes(k)?'on':''}" data-m="${k}"><span class="chk ${a.includes(k)?'on':''}">${a.includes(k)?'✓':''}</span><span>${l}</span></button>`).join('')}</div>`;
+  }else{
+    body=`<div class="num"><input id="nin" type="number" inputmode="decimal" step="${q.step||1}" min="${q.min}" max="${q.max}" value="${v??''}" placeholder="—"><span>${q.u}</span></div><div class="err" id="nerr"></div>`;
+  }
+  APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div><div class="sp"></div><span class="pill">${qi+1} de ${Q.length}</span></div>
+  <div class="wrap q"><div class="bar"><i style="width:${(qi)/Q.length*100}%"></i></div>
+  <h2>${q.t}</h2><p class="mut">${q.d||'&nbsp;'}</p>${body}
+  <div class="nav">${qi>0?'<button class="btn ghost" id="back">Voltar</button>':''}<button class="btn" id="next" ${(q.type==='opt'||q.type==='sex')&&!v||q.type==='multi'&&!(v&&v.length)?'disabled':''}>${qi===Q.length-1?'Ver meu resultado':'Continuar'}</button></div></div>`;
+  APP.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ans[q.id]=b.dataset.v;if(q.id==='sexo')S.a={sexo:b.dataset.v};quiz();setTimeout(()=>{qi++;quiz()},180)});
+  APP.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{let a=ans[q.id]||[];const k=b.dataset.m;const none=k==='nenhum'||k==='nenhuma';
+    a=a.includes(k)?a.filter(x=>x!==k):none?[k]:[...a.filter(x=>x!=='nenhum'&&x!=='nenhuma'),k];ans[q.id]=a;quiz()});
+  const back=$('#back');if(back)back.onclick=()=>{qi--;quiz()};
+  const inp=$('#nin');
+  if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')$('#next').click()}}
+  $('#next').onclick=()=>{
+    if(inp){const n=parseFloat(String(inp.value).replace(',','.'));
+      if(!(n>=q.min&&n<=q.max)){$('#nerr').textContent=`Digite um valor entre ${q.min} e ${q.max} ${q.u}.`;return}
+      ans[q.id]=n}
+    if(qi<Q.length-1){qi++;quiz()}else analyze();
+  };
+}
+
+/* ---------- cálculos ---------- */
+function calc(a){
+  const h=a.altura/100,imc=a.peso/(h*h);
+  const sx=a.sexo==='m'?1:0;
+  const bf=Math.max(5,1.2*imc+0.23*a.idade-10.8*sx-5.4);
+  const imcCat=imc<18.5?['Abaixo do peso','#4aa3ff']:imc<25?['Peso saudável','#36d399']:imc<30?['Sobrepeso','#ffc145']:imc<35?['Obesidade grau I','#ff8a50']:imc<40?['Obesidade grau II','#ff5a36']:['Obesidade grau III','#ff3b30'];
+  const R=sx?[[6,'Atlético'],[14,'Em forma'],[18,'Médio'],[25,'Acima do ideal']]:[[14,'Atlético'],[21,'Em forma'],[25,'Médio'],[32,'Acima do ideal']];
+  let bfCat='Essencial';for(const[t,l]of R)if(bf>=t)bfCat=l;
+  const pmin=18.5*h*h,pmax=24.9*h*h;
+  const agua=a.peso*35/1000;
+  const low=imc>=30||(a.desc||[]).some(x=>x==='ar'||x==='joelho')||a.sente==='cansado';
+  const alert=(a.saude||[]).filter(x=>x!=='nenhuma');
+  return {imc,bf,imcCat,bfCat,pmin,pmax,agua,low,alert};
+}
+
+/* ---------- gerador do plano ---------- */
+const FLEX={ini:['flexao_inclinada','flexao_inclinada','flexao_joelhos'],int:['flexao_joelhos','flexao','flexao'],ava:['flexao','flexao','flexao']};
+const TPL={
+ sem:{pernas:['agachamento','afundo','ponte','bulgaro','panturrilha'],empurrar:['FLEX','pike','mergulho','prancha','flexao_inclinada'],
+      puxar:['remada_mesa','superman','canoa','elevacao_pernas','ponte'],full:['agachamento','FLEX','remada_mesa','escalador','prancha']},
+ halter:{pernas:['goblet','stiff','afundo_halter','ponte_halter','panturrilha_halter'],empurrar:['supino_chao','desenvolvimento','FLEX','elevacao_lateral','triceps_frances'],
+      puxar:['remada_curvada','rosca','superman','canoa','ponte_halter'],full:['goblet','FLEX','remada_curvada','desenvolvimento','escalador']}
+};
+const CORE=['polichinelo','escalador','prancha','elevacao_pernas','superman','canoa'];
+const UNI=['afundo','bulgaro','afundo_halter'];
+const TIMED=['prancha','canoa','polichinelo','escalador'];
+const NAMES={pernas:'Pernas e glúteos',empurrar:'Peito, ombros e tríceps',core:'Abdômen + cardio',puxar:'Costas e core',full:'Corpo inteiro',mob:'Caminhada + alongamento',off:'Descanso'};
+const WEEK=['pernas','empurrar','core','puxar','full','mob','off'];
+function makePlan(a){
+  const c=calc(a);
+  const L={ini:{s:2,r:[8,10],t:20},int:{s:3,r:[10,12],t:30},ava:{s:4,r:[12,15],t:40}}[a.nivel];
+  const nEx={20:3,30:4,45:5}[a.tempo];
+  const circ=a.obj==='perder'||a.obj==='energia';
+  const rest=a.obj==='musculo'?'60 a 90 s':a.obj==='definir'?'45 a 60 s':'30 s';
+  const days=[];
+  for(let d=0;d<21;d++){
+    const w=Math.floor(d/7),type=WEEK[d%7];
+    const day={n:d+1,w:w+1,type,name:NAMES[type],ex:[]};
+    if(type==='mob'){day.walk=[20,25,30][w]+(a.nivel==='ini'?0:5);days.push(day);continue}
+    if(type==='off'){days.push(day);continue}
+    let list=type==='core'?CORE.slice(0,nEx+1):TPL[a.local][type].slice(0,nEx);
+    if(a.sexo==='f'&&type==='puxar'&&!list.some(k=>k.startsWith('ponte')))list[list.length-1]=a.local==='sem'?'ponte':'ponte_halter';
+    list=list.map(k=>k==='FLEX'?FLEX[a.nivel][w]:k);
+    if(c.low&&type==='full')list=list.map(k=>k==='escalador'?'ponte':k);
+    const sets=L.s+(w===2&&a.nivel!=='ini'?1:0)+(a.tempo==='45'&&!circ?1:0);
+    const r0=L.r[0]+w*2,r1=L.r[1]+w*2;
+    const tsec=L.t+w*5;
+    day.ex=list.map(k=>{
+      let rx;
+      if(TIMED.includes(k)){const t=(k==='polichinelo'||k==='escalador')?Math.min(tsec+10,50):tsec;rx={kind:'t',v:t,txt:`${t} s`}}
+      else rx={kind:'r',v:r1,txt:`${r0}–${r1}${UNI.includes(k)?' cada perna':''}`};
+      return {k,sets:type==='core'?Math.max(2,sets-(a.nivel==='ini'?0:1)):sets,rx};
+    });
+    day.mode=type==='core'||circ&&type!=='empurrar'?'circuito':'series';
+    day.rest=day.mode==='circuito'?'20 a 30 s entre exercícios e 60 s entre voltas':rest+' entre séries';
+    days.push(day);
+  }
+  return days;
+}
+const lowName=(k,c)=>c.low&&k==='polichinelo'?'Polichinelo sem salto':c.low&&k==='escalador'?'Escalador lento':EX[k].n;
+
+/* ---------- análise e resultado ---------- */
+function analyze(){
+  S.a={...ans};S.plan=makePlan(S.a);S.done=S.done||{};S.start=S.start||Date.now();S.pesos=[{d:Date.now(),v:S.a.peso}];S.done={};save();
+  const steps=['Calculando seu IMC','Estimando sua gordura corporal','Ajustando ao seu nível','Montando seus 21 dias'];
+  let p=0;
+  APP.innerHTML=`<div class="wrap" style="text-align:center;padding-top:60px"><h2>Analisando suas respostas</h2><div class="ring" id="ring"><b id="pct">0%</b></div><p class="mut" id="st">${steps[0]}</p></div>`;
+  const tm=setInterval(()=>{p+=2;$('#ring').style.setProperty('--p',p+'%');$('#pct').textContent=p+'%';$('#st').textContent=steps[Math.min(3,Math.floor(p/25))];if(p>=100){clearInterval(tm);setTimeout(result,350)}},45);
+}
+function result(){
+  TABS.classList.add('hide');
+  const a=S.a,c=calc(a);
+  const pos=Math.max(2,Math.min(98,(c.imc-15)/(40-15)*100));
+  const diff=a.meta-a.peso;
+  const obj={perder:'perder gordura',musculo:'ganhar músculo',definir:'definir e tonificar',energia:'ter mais disposição'}[a.obj];
+  const trainDays=S.plan.filter(d=>d.ex.length).length;
+  APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap stack">
+  <h1>${esc(nick())}, seu resultado</h1><p class="mut" style="margin:0">Com base nas suas respostas, montamos um plano de 21 dias para ${obj}.</p>
+  <div class="kpi"><div class="card"><div class="l">IMC</div><div class="v">${c.imc.toFixed(1).replace('.',',')}</div><span class="tag" style="color:${c.imcCat[1]}">${c.imcCat[0]}</span></div>
+  <div class="card"><div class="l">Gordura corporal estimada</div><div class="v">${c.bf.toFixed(0)}%</div><span class="tag">${c.bfCat}</span></div></div>
+  <div class="card"><b>Onde você está</b><div class="scale"><i style="left:${pos}%"></i></div><div class="sl"><span>15</span><span>18,5</span><span>25</span><span>30</span><span>40</span></div>
+  <p class="mut" style="margin:12px 0 0;font-size:14.5px">Peso saudável para ${a.altura} cm: <b style="color:var(--ink)">${c.pmin.toFixed(0)} a ${c.pmax.toFixed(0)} kg</b>.${diff?` Sua meta é ${diff<0?'perder':'ganhar'} ${Math.abs(diff).toFixed(1).replace('.',',')} kg.`:''}</p></div>
+  <div class="card"><b>Seu plano</b><ul class="plain mut"><li><b style="color:var(--ink)">${trainDays} treinos</b> em 21 dias, de ${a.tempo==='45'?'45':a.tempo} min</li><li>${a.local==='sem'?'Sem equipamento, só peso do corpo':'Com halteres + peso do corpo'}</li><li>Nível ${({ini:'iniciante',int:'intermediário',ava:'avançado'})[a.nivel]}, ficando mais difícil a cada semana</li>${c.low?'<li>Versão de baixo impacto, sem saltos, para poupar articulações</li>':''}<li>Beba cerca de ${c.agua.toFixed(1).replace('.',',')} L de água por dia</li></ul></div>
+  ${c.alert.length?`<div class="warn"><b>Antes de começar:</b> você marcou uma condição de saúde. Converse com um médico e comece pelas versões mais fáceis.</div>`:''}
+  <p class="fine">O IMC e a gordura corporal são estimativas feitas a partir de peso, altura, idade e sexo. Não substituem uma avaliação física ou orientação médica.</p>
+  <button class="btn" id="go">Começar meu plano</button></div>`;
+  $('#go').onclick=()=>S.voz?go('hoje'):voiceScreen(()=>go('hoje'));
+}
+
+/* ---------- estado do plano ---------- */
+const dayKey=t=>{const x=new Date(t);return x.getFullYear()*10000+x.getMonth()*100+x.getDate()};
+function current(){
+  // primeiro dia não concluído
+  for(const d of S.plan)if(!S.done[d.n])return d;return null;
+}
+function unlocked(n){
+  if(DEMO||n===1)return true;
+  const prev=S.done[n-1];if(!prev)return false;
+  return dayKey(Date.now())>dayKey(prev);
+}
+function streak(){let s=0;for(const d of S.plan){if(S.done[d.n])s++;else break}return s}
+
+/* ---------- telas ---------- */
+let tab='hoje';
+function go(t){tab=t;TABS.classList.remove('hide');TABS.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ({hoje:today,plano:planView,perfil:profile})[t]();window.scrollTo(0,0)}
+TABS.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+const header=()=>`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div><div class="sp"></div><span class="pill">${Object.keys(S.done).length}/21 dias</span></div>`;
+
+function dayCard(d,c){
+  if(d.type==='off')return `<div class="card"><h3>Dia de descanso</h3><p class="mut">O músculo cresce enquanto você descansa. Durma bem, beba água e se alimente com proteína em todas as refeições.</p></div>`;
+  if(d.type==='mob')return `<div class="card stack"><h3>${d.walk} min de caminhada</h3><p class="mut" style="margin:6px 0 0">Ritmo em que dá para conversar. Depois, 5 min de alongamento:</p><ul class="plain mut"><li>Posterior de coxa: 30 s cada perna</li><li>Quadríceps em pé: 30 s cada perna</li><li>Peito na parede: 30 s cada lado</li><li>Gato e camelo: 10 repetições</li></ul></div>`;
+  return d.ex.map((e,i)=>`<button class="ex" data-i="${i}">${anim(e.k)}<span><b>${esc(lowName(e.k,c))}</b><span class="rx">${e.sets} × ${e.rx.txt}</span><br><span class="ms">${esc(EX[e.k].m)}</span></span></button>`).join('');
+}
+function today(){
+  const c=calc(S.a),d=current();
+  if(!d){APP.innerHTML=header()+`<div class="wrap stack" style="text-align:center"><div class="confetti">21/21</div><h1>${esc(nick())}, você concluiu os 21 dias!</h1><p class="mut">Registre seu peso em Progresso e refaça a avaliação para montar o próximo ciclo, mais forte.</p><button class="btn" id="redo">Refazer avaliação</button></div>`;$('#redo').onclick=reset;return}
+  const ok=unlocked(d.n);
+  const first=d.ex[0];
+  APP.innerHTML=header()+`<div class="wrap stack">
+   <div class="coach"><div class="av">${esc((nick()[0]||'S').toUpperCase())}</div><p style="flex:1"><b>${hello()}, ${esc(nick())}!</b><br><span class="mut">${ok?'Seu treino de hoje está pronto.':'Hoje é dia de recuperar.'}</span></p>${TTS?`<button class="spk" id="hear" aria-label="Ouvir">${SPK}</button>`:''}</div>
+   <p class="mut" style="margin:0">Semana ${d.w} · Dia ${d.n} de 21</p><h1>${esc(d.name)}</h1>
+   ${first?`<div class="hero">${anim(first.k)}<div class="ov"><span class="tag">${d.ex.length} exercícios · ${d.mode==='circuito'?'circuito de '+first.sets+' voltas':'séries'}</span></div></div><p class="mut" style="margin:6px 0 0;font-size:14.5px">Descanso: ${d.rest}.</p>`:''}
+   ${dayCard(d,c)}
+   ${ok?`<button class="btn" id="start">${d.ex.length?'Começar treino':'Marcar dia como feito'}</button>`:`<div class="card" style="text-align:center"><b>Próximo treino libera amanhã</b><p class="mut" style="margin:4px 0 0">Você já treinou hoje. Descanse e volte amanhã para o dia ${d.n}.</p></div>`}
+  </div>`;
+  APP.querySelectorAll('.ex').forEach(b=>b.onclick=()=>detail(d.ex[+b.dataset.i]));
+  const st=$('#start');if(st)st.onclick=()=>d.ex.length?player(d):finish(d);
+  const hr=$('#hear');if(hr)hr.onclick=()=>say(ok?greetText(d):`${hello()}, ${nick()}! Você já treinou hoje. O dia ${d.n} libera amanhã.`,true);
+  if(S.greeted!==dayKey(Date.now())+'-'+d.n){S.greeted=dayKey(Date.now())+'-'+d.n;save();if(ok)say(greetText(d))}
+}
+function detail(e){
+  const x=EX[e.k],c=calc(S.a);
+  const el=document.createElement('div');el.className='player';
+  el.innerHTML=`<button class="x" aria-label="Fechar">✕</button>${anim(e.k)}<div class="pb"><h2>${esc(lowName(e.k,c))}</h2><p class="acc" style="margin:4px 0;font-weight:600">${e.sets} × ${e.rx.txt}</p><p class="mut" style="margin:0;font-size:14px">${esc(x.m)}</p><ol class="steps">${x.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="font-size:14px;margin:10px 0 0"><b class="acc">Erro comum:</b> <span class="mut">${esc(x.e)}</span></p></div>`;
+  document.body.appendChild(el);el.querySelector('.x').onclick=()=>el.remove();
+}
+let timer=null;
+function player(d){
+  const c=calc(S.a);
+  // sequência de etapas
+  const seq=[];
+  if(d.mode==='circuito'){const v=d.ex[0].sets;for(let r=1;r<=v;r++)d.ex.forEach((e,i)=>{seq.push({e,set:r,of:v});if(i<d.ex.length-1)seq.push({rest:25});else if(r<v)seq.push({rest:60})})}
+  else d.ex.forEach((e,i)=>{for(let s=1;s<=e.sets;s++){seq.push({e,set:s,of:e.sets});if(s<e.sets||i<d.ex.length-1)seq.push({rest:d.rest.startsWith('60')?75:d.rest.startsWith('45')?50:30})}});
+  let i=0;
+  const el=document.createElement('div');el.className='player';document.body.appendChild(el);
+  const close=()=>{clearInterval(timer);hush();el.remove();today()};
+  function show(){
+    clearInterval(timer);
+    const s=seq[i];if(!s){el.remove();finish(d);return}
+    const nxt=seq.slice(i+1).find(x=>x.e);
+    if(s.rest){
+      let t=s.rest;
+      say(`Descanse ${t} segundos.${nxt?' A seguir: '+lowName(nxt.e.k,c)+'.':''}`);
+      el.innerHTML=`<button class="x" aria-label="Fechar">✕</button><div class="pb" style="margin:auto 0;text-align:center"><p class="mut">Descanso</p><div class="big" id="t">${t}</div>${nxt?`<p class="mut">A seguir: <b style="color:var(--ink)">${esc(lowName(nxt.e.k,c))}</b></p>${anim(nxt.e.k).replace('class="anim"','class="anim" style="border-radius:16px;overflow:hidden;margin:16px 0"')}`:''}<button class="btn ghost" id="skip">Pular descanso</button></div>`;
+      timer=setInterval(()=>{t--;const n=el.querySelector('#t');if(n)n.textContent=t;if(t<=3&&t>0)say(String(t));if(t<=0){i++;show()}},1000);
+      el.querySelector('#skip').onclick=()=>{i++;show()};
+    }else{
+      const e=s.e,timed=e.rx.kind==='t';
+      const lab=d.mode==='circuito'?'Volta':'Série';
+      say(`${lowName(e.k,c)}. ${lab} ${s.set} de ${s.of}. ${timed?e.rx.v+' segundos. Toque em iniciar quando estiver pronto.':e.rx.txt.split(' ')[0].replace('–',' a ')+' repetições'+(UNI.includes(e.k)?' cada perna':'')+'.'}${s.set===1&&i===0?' Bom treino, '+nick()+'!':''}`);
+      el.innerHTML=`<button class="x" aria-label="Fechar">✕</button><span class="pill cnt">${d.mode==='circuito'?'Volta':'Série'} ${s.set} de ${s.of}</span>${anim(e.k)}<div class="pb"><h2>${esc(lowName(e.k,c))}</h2><div class="big" id="t">${timed?e.rx.v+'s':e.rx.txt.split(' ')[0]}</div><p class="mut" style="text-align:center;margin:-4px 0 14px">${timed?'segure / mantenha o ritmo':'repetições'+(UNI.includes(e.k)?' cada perna':'')}</p><button class="btn" id="ok">${timed?'Iniciar':'Feito'}</button><p class="fine" style="text-align:center;margin:10px 0 0">${esc(EX[e.k].s[2]||'')}</p></div>`;
+      const ok=el.querySelector('#ok');
+      ok.onclick=()=>{if(!timed){i++;show();return}
+        let t=e.rx.v;ok.disabled=true;ok.textContent='Valendo!';say('Valendo!');
+        timer=setInterval(()=>{t--;el.querySelector('#t').textContent=t+'s';if(t===10)say('Faltam dez segundos.');if(t<=3&&t>0)say(String(t));if(t<=0){i++;show()}},1000)};
+    }
+    el.querySelector('.x').onclick=close;
+  }
+  show();
+}
+function finish(d){
+  S.done[d.n]=Date.now();save();
+  TABS.classList.add('hide');
+  const n=Object.keys(S.done).length;
+  say(`Parabéns, ${nick()}! Dia ${d.n} concluído. ${n<21?'Faltam '+(21-n)+' dias. Até amanhã!':'Você fechou os vinte e um dias!'}`);
+  APP.innerHTML=`<div class="wrap stack" style="text-align:center;padding-top:30px"><div class="confetti">DIA ${d.n}</div><h1>Mandou bem, ${esc(nick())}!</h1><p class="mut">${n} de 21 dias feitos. ${n<21?'O próximo treino libera amanhã.':''}</p><div class="bar"><i style="width:${n/21*100}%"></i></div><button class="btn" id="b">Ver meu plano</button></div>`;
+  $('#b').onclick=()=>go('plano');
+}
+function planView(){
+  const cur=current();
+  APP.innerHTML=header()+`<div class="wrap"><h1>Seus 21 dias</h1><p class="mut">Cada dia libera depois que você conclui o anterior.</p>
+  ${[0,1,2].map(w=>`<div class="wk">Semana ${w+1} · ${['Adaptação','Evolução','Desafio'][w]}</div><div class="grid21">${S.plan.slice(w*7,w*7+7).map(d=>{const cls=S.done[d.n]?'done':cur&&cur.n===d.n?'today':!unlocked(d.n)?'lock':'';return `<button class="d ${cls}" data-n="${d.n}">${d.n}<small>${d.type==='off'?'folga':d.type==='mob'?'leve':''}</small></button>`}).join('')}</div>`).join('')}
+  <div class="card" style="margin-top:20px" id="pv"><p class="mut" style="margin:0">Toque em um dia para ver o treino.</p></div></div>`;
+  APP.querySelectorAll('.d').forEach(b=>b.onclick=()=>{const d=S.plan[+b.dataset.n-1];
+    $('#pv').innerHTML=`<p class="mut" style="margin:0">Dia ${d.n} · Semana ${d.w}</p><h3 style="margin:2px 0 10px">${esc(d.name)}</h3>${d.ex.length?`<ul class="plain mut">${d.ex.map(e=>`<li>${esc(lowName(e.k,calc(S.a)))}: <b style="color:var(--ink)">${e.sets} × ${e.rx.txt}</b></li>`).join('')}</ul>`:`<p class="mut" style="margin:0">${d.type==='mob'?`${d.walk} min de caminhada + alongamento`:'Descanso'}</p>`}`;});
+}
+function profile(){
+  const a=S.a,c=calc(a);const n=Object.keys(S.done).length;
+  const ps=S.pesos||[];
+  APP.innerHTML=header()+`<div class="wrap stack"><h1>Progresso</h1>
+  <div class="kpi"><div class="card"><div class="l">Dias concluídos</div><div class="v">${n}<span class="mut" style="font-size:20px">/21</span></div></div><div class="card"><div class="l">Sequência</div><div class="v">${streak()}</div><div class="l">dias seguidos</div></div></div>
+  <div class="card"><b>Seu peso</b><div class="chart" id="ch"></div><div class="row" style="margin-top:12px"><input id="pw" type="number" inputmode="decimal" step="0.1" placeholder="Peso de hoje (kg)"><button class="btn" id="addw">Salvar</button></div><p class="fine" style="margin:8px 0 0">Pese-se uma vez por semana, no mesmo horário.</p></div>
+  <div class="kpi"><div class="card"><div class="l">IMC inicial</div><div class="v">${c.imc.toFixed(1).replace('.',',')}</div><span class="tag" style="color:${c.imcCat[1]}">${c.imcCat[0]}</span></div><div class="card"><div class="l">Gordura estimada</div><div class="v">${c.bf.toFixed(0)}%</div><span class="tag">${c.bfCat}</span></div></div>
+  <div class="card"><b>Você e o treinador</b><p class="mut" style="margin:6px 0 12px;font-size:14.5px">${esc(S.nome||'')}${S.apelido?` · chamado(a) de <b style="color:var(--ink)">${esc(S.apelido)}</b>`:''}<br>Voz: <b style="color:var(--ink)">${({f:'feminina',m:'masculina',off:'desligada'})[S.voz]||'não escolhida'}</b></p>
+  <div class="row"><button class="btn ghost" id="chn">Mudar nome</button><button class="btn ghost" id="chv">Mudar voz</button></div></div>
+  <button class="btn ghost" id="res">Ver resultado completo</button><button class="btn ghost" id="out" style="margin-top:12px">Sair da conta</button><button class="btn ghost" id="redo">Refazer avaliação</button>
+  <p class="fine">Seu progresso fica salvo neste aparelho e navegador.</p></div>`;
+  const ch=$('#ch');
+  const draw=()=>{const W=ch.clientWidth,H=ch.clientHeight;if(ps.length<2){ch.innerHTML=`<p class="mut" style="margin:0;padding-top:50px;text-align:center;font-size:14px">Registre seu peso de novo daqui a alguns dias para ver o gráfico.<br>Início: <b style="color:var(--ink)">${ps[0]?ps[0].v:a.peso} kg</b></p>`;return}
+    const vs=ps.map(p=>p.v),mn=Math.min(...vs)-1,mx=Math.max(...vs)+1;const X=i=>16+i*(W-32)/(ps.length-1),Y=v=>12+(mx-v)/(mx-mn)*(H-36);
+    ch.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="#ff5a36" stroke-width="3" points="${ps.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>${ps.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="#ff5a36"/><text x="${X(i)}" y="${Y(p.v)-10}" fill="#eef2fb" font-size="12" text-anchor="middle">${p.v}</text>`).join('')}</svg>`};
+  draw();const ro=new ResizeObserver(draw);ro.observe(ch);
+  $('#addw').onclick=()=>{const v=parseFloat(String($('#pw').value).replace(',','.'));if(v>=35&&v<=250){S.pesos=[...ps,{d:Date.now(),v}];save();profile()}};
+  $('#res').onclick=result;$('#redo').onclick=reset;$('#out').onclick=logout;
+  $('#chn').onclick=()=>nameScreen(()=>go('perfil'));$('#chv').onclick=()=>voiceScreen(()=>go('perfil'));
+}
+function reset(){const k={nome:S.nome,apelido:S.apelido,voz:S.voz,sessao:S.sessao,email:S.email};S=k;save();ans={};qi=0;welcome()}
+
+/* ---------- boas-vindas ---------- */
+function welcome(){
+  TABS.classList.add('hide');
+  APP.innerHTML=`<div class="hero" style="border-radius:0;border:0">${anim('agachamento').replace('class="anim"','class="anim" style="aspect-ratio:4/5"')}<div class="ov" style="padding:24px 20px"><div class="logo" style="font-size:18px">SHAPE <b>EM CASA</b></div></div></div>
+  <div class="wrap stack" style="margin-top:-6px"><h1>Seu corpo novo começa com 21 dias</h1><p class="mut" style="margin:6px 0 0">Responda 12 perguntas rápidas. Calculamos seu IMC e sua gordura corporal estimada e montamos um treino em casa feito para você, um dia de cada vez.</p>
+  <ul class="plain mut"><li>Treinos de 15 a 45 minutos</li><li>Com ou sem halteres</li><li>Cada exercício com imagem e passo a passo</li></ul>
+  <button class="btn" id="go">Fazer minha avaliação</button><p class="fine" style="text-align:center">Leva cerca de 1 minuto</p></div>`;
+  $('#go').onclick=()=>{qi=0;ans={};S.nome?quiz():nameScreen(quiz)};
+}
+
+const qs=new URLSearchParams(location.search),tok=(qs.get('acesso')||'').replace(/[^a-f0-9]/gi,'').slice(0,64);
+if(tok)senhaScreen(tok);
+else if(!S.sessao&&!DEMO)loginScreen();
+else{
+  if(S.a&&S.plan){if(!S.nome)nameScreen(()=>S.voz?go('hoje'):voiceScreen(()=>go('hoje')));else go('hoje')}else welcome();
+  if(S.sessao&&!DEMO)post('sessao',{sessao:S.sessao}).then(j=>{if(j&&j.ok===false){delete S.sessao;save();hush();loginScreen('Sua sessão expirou ou você entrou em outro aparelho. Entre de novo.')}}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
