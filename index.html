@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape em Casa · Plano de 21 dias</title>
+<meta name="description" content="Responda 12 perguntas, descubra seu IMC e sua gordura corporal e receba um plano de treino em casa de 21 dias feito para você. R$ 14,90 no Pix.">
+<meta property="og:title" content="Shape em Casa · Plano de 21 dias">
+<meta property="og:description" content="Treino em casa personalizado, com ou sem halteres. 21 dias, R$ 14,90.">
+<meta property="og:image" content="assets/poster-ela.jpg">
+<meta name="theme-color" content="#0b0f19">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: treinador direto e acolhedor, sem humilhar ninguém.
+   IDEA: a mesma ficha de treino do app, em página de venda.
+   PICTURE: o vídeo explicativo num celular e as telas reais do app.
+   COLOUR and TYPE: noite #0b0f19, cartão #141a29, laranja #ff5a36; Anton + Fira Sans.
+   LAYOUT: coluna de celular, faixas largas no computador, compra no fim e no topo. */
+:root{--bg:#0b0f19;--bg2:#10162a;--card:#141a29;--line:#26304a;--ink:#eef2fb;--mut:#a3aec8;--acc:#ff5a36;--ok:#36d399}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Anton,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;max-width:1100px;margin:0 auto}
+.logo{font-family:Anton,sans-serif;font-size:24px;letter-spacing:.5px;text-decoration:none}.logo b{color:var(--acc);font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 28px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:700 18px "Fira Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.sm{min-height:44px;font-size:15px;padding:0 18px;border-radius:12px}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,input:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding:30px 20px 70px;max-width:1100px;margin:0 auto}
+.kick{color:var(--acc);font-weight:700;font-size:15px;margin:0 0 10px}
+.hero h1{font-size:clamp(44px,7vw,78px)}
+.hero p.lead{font-size:19px;color:var(--mut);margin:18px 0 26px;max-width:540px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0;list-style:none}
+.chips li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px}
+.price-line{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:14px;color:var(--mut);font-size:15px}
+.price-line b{font:400 34px Anton,sans-serif;color:var(--ink)}
+.phone{justify-self:center;width:100%;max-width:330px;aspect-ratio:9/19;border-radius:42px;background:#000;border:10px solid #1c2336;box-shadow:0 30px 80px rgba(255,90,54,.18),0 0 0 1px #2a3450;overflow:hidden;position:relative}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.sw{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.sw button{font:600 14px "Fira Sans";color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer}
+.sw button.on{color:#fff;border-color:var(--acc);background:#2a1712}
+.band{padding:80px 0}.band.alt{background:var(--bg2)}
+.band h2{font-size:clamp(34px,5vw,54px);margin-bottom:12px}
+.band .sub{color:var(--mut);max-width:640px;margin:0 0 36px}
+.feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feel div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.feel b{display:block;font-size:18px;margin-bottom:6px}
+.feel span{color:var(--mut);font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.step img{width:100%;border-radius:22px;border:1px solid var(--line);display:block;background:#000}
+.step h3{font-size:22px;margin:14px 0 4px}
+.step p{margin:0;color:var(--mut);font-size:15.5px}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--acc);color:#fff;font:400 16px Anton;margin-right:8px;vertical-align:2px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 30px;padding:0;margin:0;list-style:none}
+.list li{padding-left:30px;position:relative}
+.list li::before{content:"";position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:6px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.buy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.card{background:var(--card);border:2px solid var(--acc);border-radius:26px;padding:30px}
+.card .tag{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:5px 12px}
+.big{font:400 clamp(54px,10vw,76px)/1 Anton,sans-serif;margin:14px 0 4px;white-space:nowrap}
+.big small{font:500 18px "Fira Sans";color:var(--mut)}
+label{display:block;margin-top:14px}
+label span{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+input{width:100%;min-height:54px;padding:12px 16px;font:500 17px "Fira Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px}
+input:focus{border-color:var(--acc);outline:0}
+.err{color:#ff8a70;font-size:15px;min-height:22px;margin:10px 0 0}
+.fine{font-size:13.5px;color:var(--mut);margin:12px 0 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{margin:10px 0 0;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:30px 20px 100px;text-align:center;color:var(--mut);font-size:14px}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(11,15,25,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:none;align-items:center;justify-content:space-between;gap:12px;z-index:5}
+.sticky b{font:400 24px Anton}
+@media(max-width:860px){
+ .hero{grid-template-columns:minmax(0,1fr);padding-top:10px;gap:30px}
+ .feel{grid-template-columns:minmax(0,1fr)}
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .buy{grid-template-columns:minmax(0,1fr)}
+ .list{grid-template-columns:minmax(0,1fr)}
+ .sticky{display:flex}
+ .top .btn{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="#">SHAPE <b>EM CASA</b></a><a class="btn sm" href="#comprar">Quero meu plano</a></header>
+
+<section class="hero">
+  <div>
+    <p class="kick">Plano de 21 dias · treino em casa</p>
+    <h1>Seu corpo novo começa na sua sala</h1>
+    <p class="lead">Responda 12 perguntas rápidas. O app calcula seu IMC, estima sua gordura corporal e monta um treino de 21 dias no seu nível, com um treinador que te chama pelo nome.</p>
+    <ul class="chips"><li>15 a 45 min por dia</li><li>Com ou sem halteres</li><li>Do iniciante ao avançado</li><li>Para homens e mulheres</li></ul>
+    <a class="btn" href="#comprar">Quero meu plano de 21 dias</a>
+    <div class="price-line"><b>R$ 14,90</b> pagamento único no Pix · acesso na hora pelo e-mail</div>
+  </div>
+  <div>
+    <div class="phone"><video id="vid" src="assets/video-ela.mp4" poster="assets/poster-ela.jpg" controls playsinline preload="metadata" aria-label="Vídeo explicando o app Shape em Casa"></video></div>
+    <div class="sw" role="group" aria-label="Versão do vídeo"><button type="button" data-v="ela" class="on">Versão feminina</button><button type="button" data-v="ele">Versão masculina</button></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="w">
+    <h2>Você já se sentiu assim?</h2>
+    <p class="sub">Começar sozinho é difícil. Não é falta de força de vontade: é falta de um plano feito para você.</p>
+    <div class="feel">
+      <div><b>Sem fôlego na escada</b><span>Subir um lance já deixa o coração acelerado e as pernas pesadas.</span></div>
+      <div><b>Sem saber por onde começar</b><span>Vídeos soltos, treinos difíceis demais e nenhuma sequência para seguir.</span></div>
+      <div><b>Começa na segunda, para na quarta</b><span>Sem acompanhamento, a motivação some antes do resultado aparecer.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="w">
+    <h2>Como funciona</h2>
+    <p class="sub">Tudo no celular, sem baixar nada da loja.</p>
+    <div class="steps">
+      <div class="step"><img src="assets/tela-resultado.jpg" alt="Tela de resultado com IMC e gordura corporal estimada" loading="lazy"><h3><span class="n">1</span>Sua avaliação</h3><p>Idade, altura, peso, objetivo e como você se sente. Na hora você vê seu IMC e sua gordura corporal estimada.</p></div>
+      <div class="step"><img src="assets/tela-hoje.jpg" alt="Tela do treino do dia" loading="lazy"><h3><span class="n">2</span>Treino do dia</h3><p>Um treino novo libera a cada dia, com o personagem mostrando o movimento e o músculo trabalhado.</p></div>
+      <div class="step"><img src="assets/tela-treino.jpg" alt="Tela do exercício com séries e cronômetro" loading="lazy"><h3><span class="n">3</span>Treinador com voz</h3><p>Escolha voz feminina ou masculina: ele te cumprimenta, fala as séries e conta o descanso.</p></div>
+      <div class="step"><img src="assets/tela-plano.jpg" alt="Calendário dos 21 dias" loading="lazy"><h3><span class="n">4</span>Sua evolução</h3><p>Calendário dos 21 dias, sequência de dias seguidos e gráfico do seu peso.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="w">
+    <h2>O que você recebe</h2>
+    <p class="sub">Acesso ao app com e-mail e senha, para usar no celular ou no computador.</p>
+    <ul class="list">
+      <li>Avaliação com IMC, gordura estimada e peso saudável para sua altura</li>
+      <li>Plano de 21 dias em 3 fases: adaptação, evolução e desafio</li>
+      <li>Versão sem equipamento ou com halteres</li>
+      <li>28 exercícios com imagem de início e fim e passo a passo</li>
+      <li>Cronômetro de séries e de descanso</li>
+      <li>Treinador por voz, feminina ou masculina, que te chama pelo nome</li>
+      <li>Versão de baixo impacto para quem tem dor nos joelhos ou falta de ar</li>
+      <li>Registro de peso e gráfico de evolução</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="comprar">
+  <div class="w buy">
+    <div>
+      <h2>Comece hoje</h2>
+      <p class="sub" style="margin-bottom:20px">Preencha seus dados, pague no Pix e receba o acesso no seu e-mail em poucos minutos.</p>
+      <p style="margin:0 0 8px"><span class="n">1</span>Preencha nome e e-mail</p>
+      <p style="margin:0 0 8px"><span class="n">2</span>Pague R$ 14,90 no Pix</p>
+      <p style="margin:0 0 8px"><span class="n">3</span>Abra o e-mail e crie sua senha</p>
+      <p style="margin:0"><span class="n">4</span>Faça sua avaliação e comece o dia 1</p>
+    </div>
+    <form class="card" id="f" novalidate>
+      <span class="tag">Pagamento único</span>
+      <div class="big">R$ 14,90 <small>no Pix</small></div>
+      <p class="fine" style="margin:0 0 6px">Sem mensalidade. Acesso ao plano de 21 dias.</p>
+      <label><span>Seu nome</span><input id="nome" name="nome" autocomplete="name" maxlength="60" placeholder="Ex.: Júlio César Souza" required></label>
+      <label><span>Como prefere ser chamado(a)?</span><input id="apelido" name="apelido" autocomplete="nickname" maxlength="30" placeholder="Ex.: Júlio, Ju, Seu Júlio"></label>
+      <label><span>Seu melhor e-mail (o acesso chega nele)</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="voce@email.com" required></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" id="go" type="submit" style="width:100%;margin-top:6px">Ir para o pagamento</button>
+      <p class="fine">Você será levado ao checkout seguro da InfinitePay. Escolha <b>Pix</b> na tela de pagamento.</p>
+    </form>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="w" style="max-width:760px">
+    <h2 style="margin-bottom:24px">Dúvidas</h2>
+    <details><summary>Preciso de academia ou equipamento?</summary><p>Não. Você escolhe treinar só com o peso do corpo ou com um par de halteres, e o plano se ajusta.</p></details>
+    <details><summary>Nunca treinei. Serve para mim?</summary><p>Serve. No nível iniciante os exercícios começam em versões mais fáceis, como flexão inclinada, e ficam mais difíceis a cada semana.</p></details>
+    <details><summary>Como recebo o acesso?</summary><p>Assim que o Pix é aprovado, chega um e-mail com o link para criar sua senha. Depois é só entrar com e-mail e senha. Se não encontrar, olhe a caixa de spam ou promoções.</p></details>
+    <details><summary>A voz funciona em qualquer celular?</summary><p>A voz usa o leitor de texto do próprio celular e funciona no Chrome e no Safari. A qualidade da voz muda de aparelho para aparelho. Se preferir, dá para treinar só com texto e imagens.</p></details>
+    <details><summary>Tenho algum problema de saúde. Posso fazer?</summary><p>O app pergunta sobre condições de saúde e mostra um aviso quando necessário. Em caso de problema no coração, pressão alta sem controle, gestação ou lesão recente, converse com um médico antes de começar.</p></details>
+  </div>
+</section>
+
+<footer>
+  <p style="margin:0">Shape em Casa · Plano de treino em casa de 21 dias</p>
+  <p style="margin:8px 0 0">As imagens e os personagens foram criados com inteligência artificial. O IMC e a gordura corporal são estimativas e não substituem avaliação física ou orientação médica.</p>
+  <p style="margin:8px 0 0"><a href="app/">Já comprei · Entrar no app</a></p>
+</footer>
+
+<div class="sticky"><div><b>R$ 14,90</b> <span style="color:var(--mut);font-size:14px">no Pix</span></div><a class="btn sm" href="#comprar">Quero meu plano</a></div>
+
+<script>
+{
+const API='https://escolamisticaia.app.n8n.cloud/webhook/shape/';
+const vid=document.getElementById('vid');
+document.querySelectorAll('.sw button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));
+  const v=b.dataset.v;vid.pause();vid.poster='assets/poster-'+v+'.jpg';vid.src='assets/video-'+v+'.mp4';vid.load();
+}));
+const f=document.getElementById('f'),err=document.getElementById('err'),go=document.getElementById('go');
+const nome=document.getElementById('nome'),ap=document.getElementById('apelido'),em=document.getElementById('email');
+nome.addEventListener('input',()=>{ap.placeholder=nome.value.trim().split(/\s+/)[0]||'Ex.: Júlio, Ju, Seu Júlio'});
+f.addEventListener('submit',async e=>{
+  e.preventDefault();err.textContent='';
+  const n=nome.value.trim(),m=em.value.trim().toLowerCase();
+  if(n.length<2){err.textContent='Digite seu nome.';nome.focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){err.textContent='Digite um e-mail válido. O acesso chega nele.';em.focus();return}
+  go.disabled=true;go.textContent='Gerando seu pagamento...';
+  try{
+    const r=await fetch(API+'comprar',{method:'POST',body:new URLSearchParams({nome:n,apelido:ap.value.trim(),email:m})});
+    const j=await r.json();
+    if(j.ok&&j.url&&/^https:\/\//.test(j.url)){
+      try{localStorage.setItem('shapeCompra',JSON.stringify({nome:n,apelido:ap.value.trim(),email:m}))}catch(_){}
+      location.href=j.url;return;
+    }
+    err.textContent=j.erro||'Não foi possível gerar o pagamento. Tente de novo.';
+  }catch(_){err.textContent='Sem conexão com o servidor. Confira sua internet e tente de novo.'}
+  go.disabled=false;go.textContent='Ir para o pagamento';
+});
+}
+</script>
+</body>
+</html>

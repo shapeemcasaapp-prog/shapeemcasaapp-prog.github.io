@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pagamento recebido · Shape em Casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: comemoração curta e instrução clara.
+   IDEA: o cartão de "dia concluído" do app.
+   PICTURE: um grande check laranja.
+   COLOUR and TYPE: noite #0b0f19, laranja #ff5a36; Anton + Fira Sans.
+   LAYOUT: uma coluna central. */
+:root{--bg:#0b0f19;--card:#141a29;--line:#26304a;--ink:#eef2fb;--mut:#a3aec8;--acc:#ff5a36}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;padding:24px}
+main{max-width:480px;width:100%;text-align:center}
+.ck{width:110px;height:110px;margin:0 auto 18px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+h1{font:400 44px/1.05 Anton,sans-serif;margin:0 0 12px}
+p{color:var(--mut);margin:0 0 14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:left;margin:22px 0}
+.box b{color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div class="ck"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+  <h1 id="t">Pagamento recebido!</h1>
+  <p>Seu acesso ao <b style="color:var(--ink)">Shape em Casa</b> está a caminho.</p>
+  <div class="box">
+    <p style="margin:0 0 8px"><b>1.</b> Abra o e-mail <b id="em">que você informou</b>.</p>
+    <p style="margin:0 0 8px"><b>2.</b> Toque em <b>"Criar senha e abrir o app"</b>.</p>
+    <p style="margin:0"><b>3.</b> Crie sua senha e faça sua avaliação.</p>
+  </div>
+  <p style="font-size:14.5px">O e-mail chega em poucos minutos. Se não aparecer, olhe as pastas de spam e promoções.</p>
+  <a class="btn" href="app/">Já tenho senha · Entrar</a>
+</main>
+<script>
+{
+try{const c=JSON.parse(localStorage.getItem('shapeCompra')||'null');
+ if(c){const n=(c.apelido||c.nome||'').split(' ')[0];if(n)document.getElementById('t').textContent='Pagamento recebido, '+n+'!';
+  if(c.email)document.getElementById('em').textContent=c.email;}}catch(_){}
+}
+</script>
+</body>
+</html>
