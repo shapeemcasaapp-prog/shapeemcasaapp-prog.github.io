@@ -214,7 +214,7 @@ function playSeq(items,force,vz){
 const hush=()=>{AQid++;AQ=[];try{AU.pause()}catch(e){}};
 const period=()=>{const h=new Date().getHours();return h<12?'bom_dia':h<18?'boa_tarde':'boa_noite'};
 const NC={};
-const ncKey=(t,v)=>'sv1_'+v+'_'+t+'_'+(nick()||'').toLowerCase();
+const ncKey=(t,v)=>'sv2_'+v+'_'+t+'_'+(nick()||'').toLowerCase();
 function nameClip(t,v){const k=ncKey(t,v);if(NC[k])return NC[k];try{const c=localStorage.getItem(k);if(c)return NC[k]={url:c}}catch(e){}return null}
 async function fetchName(t,v){
   if(!S.sessao||nameClip(t,v))return;const k=ncKey(t,v);
