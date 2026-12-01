@@ -132,6 +132,7 @@ let S={};
 try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const DEMO=location.hash==='#demo';
+const FUNIL=location.hash==='#teste';
 
 /* ---------- imagens ---------- */
 const img=(k,t)=>`img/${S.a&&S.a.sexo==='f'?'f':'m'}/${k}_${t}.jpg`;
@@ -141,7 +142,9 @@ const anim=k=>`<div class="anim"><img alt="" src="${img(k,'inicio')}" onerror="t
 const API='https://escolamisticaia.app.n8n.cloud/webhook/shape/';
 const post=(p,b)=>fetch(API+p,{method:'POST',body:new URLSearchParams(b)}).then(r=>r.json());
 const authShell=(title,sub,body)=>`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q"><h2>${title}</h2><p class="mut">${sub}</p>${body}</div>`;
-function setSession(j){S.sessao=j.sessao;S.email=j.email;if(j.nome&&!S.nome)S.nome=j.nome;if(j.apelido&&!S.apelido)S.apelido=j.apelido;save()}
+function setSession(j){S.sessao=j.sessao;S.email=j.email;
+  if(!(S.a&&S.plan)&&j.quiz){try{const a=JSON.parse(j.quiz);if(a&&a.altura&&a.nivel&&a.local){S.a=a;S.plan=makePlan(a);S.done={};S.start=Date.now();S.pesos=[{d:Date.now(),v:a.peso}]}}catch(e){}}
+  if(j.nome&&!S.nome)S.nome=j.nome;if(j.apelido&&!S.apelido)S.apelido=j.apelido;save()}
 function afterLogin(){try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(S.a&&S.plan){S.voz?go('hoje'):voiceScreen(()=>go('hoje'))}else welcome()}
 function loginScreen(msg){
@@ -152,7 +155,7 @@ function loginScreen(msg){
   <div class="err" id="nerr">${esc(msg||'')}</div>
   <div class="nav"><button class="btn" id="go">Entrar</button></div>
   <button class="btn ghost" id="fg" style="margin-top:12px">Esqueci a senha</button>
-  <p class="fine" style="text-align:center;margin-top:18px">Ainda não tem acesso? <a href="../" style="color:var(--acc)">Conheça o Shape em Casa</a></p>`);
+  <p class="fine" style="text-align:center;margin-top:18px">Ainda não tem acesso? <a href="#teste" onclick="setTimeout(()=>location.reload(),0)" style="color:var(--acc)">Faça o teste grátis</a></p>`);
   const le=$('#le'),ls=$('#ls'),bt=$('#go');(S.email?ls:le).focus();
   [le,ls].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')bt.click()});
   bt.onclick=async()=>{const em=le.value.trim().toLowerCase(),pw=ls.value;
@@ -275,6 +278,7 @@ const Q=[
  {id:'tempo',t:'Quanto tempo por dia você tem?',type:'opt',o:[['20','15 a 20 minutos','Treino rápido'],['30','30 minutos','O mais comum'],['45','45 minutos ou mais','Treino completo']]},
  {id:'saude',t:'Alguma dessas condições se aplica a você?',d:'Pode marcar mais de uma.',type:'multi',o:[['coracao','Problema no coração ou dor no peito'],['pressao','Pressão alta sem controle'],['gestante','Gestante ou pós-parto recente'],['lesao','Lesão ou cirurgia recente'],['nenhuma','Nenhuma']]},
 ];
+if(FUNIL)Q.splice(2,0,{id:'_info',type:'info',t:'Mais forte e mais leve ao mesmo tempo? Dá, sim.',d:'O segredo não é treinar mais: é treinar do jeito certo, um pouco mais difícil a cada semana. É isso que o seu plano faz.'});
 let qi=0,ans={};
 function quiz(){
   TABS.classList.add('hide');
@@ -287,6 +291,8 @@ function quiz(){
   }else if(q.type==='multi'){
     const a=v||[];
     body=`<div class="stack">${q.o.map(([k,l])=>`<button class="opt ${a.includes(k)?'on':''}" data-m="${k}"><span class="chk ${a.includes(k)?'on':''}">${a.includes(k)?'✓':''}</span><span>${l}</span></button>`).join('')}</div>`;
+  }else if(q.type==='info'){
+    body=`<div class="card stack" style="gap:10px"><div class="hero" style="margin:0">${anim(ans.sexo==='f'?'ponte':'flexao')}</div><ul class="plain mut"><li><b style="color:var(--ink)">15 a 45 minutos</b> por dia, na sua sala</li><li>Sem academia e sem mensalidade</li><li>21 dias montados para o seu corpo e o seu nível</li></ul></div>`;
   }else{
     body=`<div class="num"><input id="nin" type="number" inputmode="decimal" step="${q.step||1}" min="${q.min}" max="${q.max}" value="${v??''}" placeholder="—"><span>${q.u}</span></div><div class="err" id="nerr"></div>`;
   }
@@ -378,6 +384,7 @@ function analyze(){
   const tm=setInterval(()=>{p+=2;$('#ring').style.setProperty('--p',p+'%');$('#pct').textContent=p+'%';$('#st').textContent=steps[Math.min(3,Math.floor(p/25))];if(p>=100){clearInterval(tm);setTimeout(result,350)}},45);
 }
 function result(){
+  if(FUNIL&&!S.sessao)return resultFunnel();
   TABS.classList.add('hide');
   const a=S.a,c=calc(a);
   const pos=Math.max(2,Math.min(98,(c.imc-15)/(40-15)*100));
@@ -385,7 +392,7 @@ function result(){
   const obj={perder:'perder gordura',musculo:'ganhar músculo',definir:'definir e tonificar',energia:'ter mais disposição'}[a.obj];
   const trainDays=S.plan.filter(d=>d.ex.length).length;
   APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap stack">
-  <h1>${esc(nick())}, seu resultado</h1><p class="mut" style="margin:0">Com base nas suas respostas, montamos um plano de 21 dias para ${obj}.</p>
+  <h1>${nick()?esc(nick())+', seu':'Seu'} resultado</h1><p class="mut" style="margin:0">Com base nas suas respostas, montamos um plano de 21 dias para ${obj}.</p>
   <div class="kpi"><div class="card"><div class="l">IMC</div><div class="v">${c.imc.toFixed(1).replace('.',',')}</div><span class="tag" style="color:${c.imcCat[1]}">${c.imcCat[0]}</span></div>
   <div class="card"><div class="l">Gordura corporal estimada</div><div class="v">${c.bf.toFixed(0)}%</div><span class="tag">${c.bfCat}</span></div></div>
   <div class="card"><b>Onde você está</b><div class="scale"><i style="left:${pos}%"></i></div><div class="sl"><span>15</span><span>18,5</span><span>25</span><span>30</span><span>40</span></div>
@@ -519,6 +526,64 @@ function profile(){
 }
 function reset(){const k={nome:S.nome,apelido:S.apelido,voz:S.voz,sessao:S.sessao,email:S.email};S=k;save();ans={};qi=0;welcome()}
 
+/* ---------- teste grátis (antes da compra) ---------- */
+function funnelWelcome(){
+  TABS.classList.add('hide');
+  APP.innerHTML=`<div class="hero" style="border-radius:0;border:0">${anim('agachamento').replace('class="anim"','class="anim" style="aspect-ratio:4/5"')}<div class="ov" style="padding:24px 20px"><div class="logo" style="font-size:18px">SHAPE <b>EM CASA</b></div></div></div>
+  <div class="wrap stack" style="margin-top:-6px"><span class="pill" style="align-self:flex-start">Teste grátis · 1 minuto</span><h1>Descubra o treino em casa feito para o seu corpo</h1>
+  <p class="mut" style="margin:6px 0 0">Responda perguntas rápidas. Você vê seu IMC, sua gordura corporal estimada e o seu plano de 21 dias pronto.</p>
+  <ul class="plain mut"><li>Sem academia e sem equipamento (ou com halteres)</li><li>Treinos de 15 a 45 minutos</li><li>Para homens e mulheres, do iniciante ao avançado</li></ul>
+  <button class="btn" id="go">Começar o teste grátis</button><p class="fine" style="text-align:center">Já comprou? <a href="./" style="color:var(--acc)">Entrar no app</a></p></div>`;
+  $('#go').onclick=()=>{qi=0;ans={};quiz()};
+}
+function resultFunnel(){
+  TABS.classList.add('hide');
+  const a=S.a,c=calc(a);
+  const pos=Math.max(2,Math.min(98,(c.imc-15)/(40-15)*100));
+  const diff=a.meta-a.peso;
+  const obj={perder:'perder gordura',musculo:'ganhar músculo',definir:'definir e tonificar',energia:'ter mais disposição'}[a.obj];
+  const d1=S.plan.find(d=>d.ex.length),sx=a.sexo==='f'?'f':'m';
+  const trainDays=S.plan.filter(d=>d.ex.length).length;
+  APP.innerHTML=`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap stack">
+  <span class="pill" style="align-self:flex-start;color:var(--ok)">Seu plano está pronto</span>
+  <h1>Seu resultado</h1><p class="mut" style="margin:0">Montamos um plano de 21 dias para ${obj}${diff?`, com meta de ${diff<0?'perder':'ganhar'} ${Math.abs(diff).toFixed(1).replace('.',',')} kg`:''}.</p>
+  <div class="kpi"><div class="card"><div class="l">IMC</div><div class="v">${c.imc.toFixed(1).replace('.',',')}</div><span class="tag" style="color:${c.imcCat[1]}">${c.imcCat[0]}</span></div>
+  <div class="card"><div class="l">Gordura corporal estimada</div><div class="v">${c.bf.toFixed(0)}%</div><span class="tag">${c.bfCat}</span></div></div>
+  <div class="card"><b>Onde você está</b><div class="scale"><i style="left:${pos}%"></i></div><div class="sl"><span>15</span><span>18,5</span><span>25</span><span>30</span><span>40</span></div>
+  <p class="mut" style="margin:12px 0 0;font-size:14.5px">Peso saudável para ${a.altura} cm: <b style="color:var(--ink)">${c.pmin.toFixed(0)} a ${c.pmax.toFixed(0)} kg</b>.</p></div>
+  <div class="card"><b>Dia 1 do seu plano · ${esc(d1.name)}</b><p class="mut" style="margin:4px 0 12px;font-size:14.5px">${d1.mode==='circuito'?'Em circuito':'Em séries'} · ${d1.rest}</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px">${d1.ex.map(e=>`<div><img alt="" src="img/${sx}/${e.k}_fim.jpg" onerror="this.onerror=null;this.src='img/m/${e.k}_fim.jpg'" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block"><p style="margin:6px 0 0;font-size:13.5px;line-height:1.3">${esc(lowName(e.k,c))}<br><span class="mut">${e.sets} × ${e.rx.txt}</span></p></div>`).join('')}</div></div>
+  <div class="card"><b>Seus 21 dias</b><div class="grid21" style="margin-top:10px">${S.plan.map(d=>`<div class="d ${d.n===1?'today':'lock'}" style="cursor:default">${d.n===1?1:'🔒'}</div>`).join('')}</div>
+  <ul class="plain mut" style="margin-top:12px"><li><b style="color:var(--ink)">${trainDays} treinos</b>, ficando mais difíceis a cada semana</li><li>${a.local==='sem'?'Sem equipamento, só o peso do corpo':'Com halteres + peso do corpo'}</li><li>Treinador por voz que te chama pelo nome</li>${c.low?'<li>Versão de baixo impacto, sem saltos</li>':''}</ul></div>
+  ${c.alert.length?`<div class="warn"><b>Antes de começar:</b> você marcou uma condição de saúde. Converse com um médico e comece pelas versões mais fáceis.</div>`:''}
+  <div class="card" id="buy" style="border:2px solid var(--acc)"><b style="font-size:18px">Liberar meu plano completo</b>
+  <div style="font:400 48px/1.1 Anton,sans-serif;margin:8px 0 2px">R$ 14,90 <span style="font:500 16px 'Fira Sans';color:var(--mut)">no Pix</span></div>
+  <p class="mut" style="margin:0;font-size:14.5px">Pagamento único. O acesso chega no seu e-mail assim que o Pix for aprovado.</p>
+  <label class="field"><span>Seu nome</span><input id="bn" autocomplete="name" maxlength="60" placeholder="Ex.: Júlio César Souza"></label>
+  <label class="field"><span>Como prefere ser chamado(a)?</span><input id="ba" autocomplete="nickname" maxlength="30" placeholder="Ex.: Júlio, Ju, Seu Júlio"></label>
+  <label class="field"><span>Seu melhor e-mail</span><input id="be" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="voce@email.com"></label>
+  <div class="err" id="berr"></div>
+  <button class="btn" id="pay" style="width:100%;margin-top:10px">Liberar meu plano por R$ 14,90</button>
+  <p class="fine" style="margin-top:10px">Você vai para o checkout seguro da InfinitePay. Escolha Pix na tela de pagamento.</p></div>
+  <p class="fine">O IMC e a gordura corporal são estimativas feitas a partir de peso, altura, idade e sexo. Não substituem uma avaliação física ou orientação médica.</p>
+  <button class="btn ghost" id="redo">Refazer o teste</button></div>`;
+  const bn=$('#bn'),ba=$('#ba'),be=$('#be'),bt=$('#pay');
+  bn.oninput=()=>{ba.placeholder=bn.value.trim().split(/\s+/)[0]||'Ex.: Júlio, Ju, Seu Júlio'};
+  $('#redo').onclick=()=>{delete S.a;delete S.plan;save();qi=0;ans={};quiz()};
+  bt.onclick=async()=>{
+    const n=bn.value.trim(),m=be.value.trim().toLowerCase();$('#berr').textContent='';
+    if(n.length<2){$('#berr').textContent='Digite seu nome.';bn.focus();return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){$('#berr').textContent='Digite um e-mail válido. O acesso chega nele.';be.focus();return}
+    bt.disabled=true;bt.textContent='Gerando seu pagamento...';
+    try{const j=await post('comprar',{nome:n,apelido:ba.value.trim(),email:m,quiz:JSON.stringify(S.a)});
+      if(j.ok&&j.url&&/^https:\/\//.test(j.url)){S.nome=n;S.apelido=ba.value.trim()||n.split(/\s+/)[0];S.email=m;save();
+        try{localStorage.setItem('shapeCompra',JSON.stringify({nome:n,apelido:S.apelido,email:m}))}catch(e){}
+        location.href=j.url;return}
+      $('#berr').textContent=j.erro||'Não foi possível gerar o pagamento. Tente de novo.'}
+    catch(e){$('#berr').textContent='Sem conexão. Confira sua internet e tente de novo.'}
+    bt.disabled=false;bt.textContent='Liberar meu plano por R$ 14,90'};
+}
+
 /* ---------- boas-vindas ---------- */
 function welcome(){
   TABS.classList.add('hide');
@@ -531,6 +596,7 @@ function welcome(){
 
 const qs=new URLSearchParams(location.search),tok=(qs.get('acesso')||'').replace(/[^a-f0-9]/gi,'').slice(0,64);
 if(tok)senhaScreen(tok);
+else if(FUNIL&&!S.sessao){if(S.a&&S.plan)resultFunnel();else funnelWelcome()}
 else if(!S.sessao&&!DEMO)loginScreen();
 else{
   if(S.a&&S.plan){if(!S.nome)nameScreen(()=>S.voz?go('hoje'):voiceScreen(()=>go('hoje')));else go('hoje')}else welcome();
