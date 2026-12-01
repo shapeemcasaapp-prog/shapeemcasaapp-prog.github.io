@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:30px 20px 100px;text-align:cente
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" href="#">SHAPE <b>EM CASA</b></a><a class="btn sm" href="#comprar">Quero meu plano</a></header>
+<header class="top"><a class="logo" href="#">SHAPE <b>EM CASA</b></a><a class="btn sm" href="app/#teste">Fazer o teste grátis</a></header>
 
 <section class="hero">
   <div>
@@ -97,8 +97,8 @@ footer{border-top:1px solid var(--line);padding:30px 20px 100px;text-align:cente
     <h1>Seu corpo novo começa na sua sala</h1>
     <p class="lead">Responda 12 perguntas rápidas. O app calcula seu IMC, estima sua gordura corporal e monta um treino de 21 dias no seu nível, com um treinador que te chama pelo nome.</p>
     <ul class="chips"><li>15 a 45 min por dia</li><li>Com ou sem halteres</li><li>Do iniciante ao avançado</li><li>Para homens e mulheres</li></ul>
-    <a class="btn" href="#comprar">Quero meu plano de 21 dias</a>
-    <div class="price-line"><b>R$ 14,90</b> pagamento único no Pix · acesso na hora pelo e-mail</div>
+    <a class="btn" href="app/#teste">Fazer o teste grátis de 1 minuto</a>
+    <div class="price-line">Grátis para fazer o teste · plano completo por <b>R$ 14,90</b> no Pix</div>
   </div>
   <div>
     <div class="phone"><video id="vid" src="assets/video-ela.mp4" poster="assets/poster-ela.jpg" controls playsinline preload="metadata" aria-label="Vídeo explicando o app Shape em Casa"></video></div>
@@ -152,23 +152,19 @@ footer{border-top:1px solid var(--line);padding:30px 20px 100px;text-align:cente
   <div class="w buy">
     <div>
       <h2>Comece hoje</h2>
-      <p class="sub" style="margin-bottom:20px">Preencha seus dados, pague no Pix e receba o acesso no seu e-mail em poucos minutos.</p>
-      <p style="margin:0 0 8px"><span class="n">1</span>Preencha nome e e-mail</p>
-      <p style="margin:0 0 8px"><span class="n">2</span>Pague R$ 14,90 no Pix</p>
+      <p class="sub" style="margin-bottom:20px">Primeiro você faz o teste e vê o seu plano. Só paga se quiser liberar os 21 dias.</p>
+      <p style="margin:0 0 8px"><span class="n">1</span>Faça o teste grátis de 1 minuto</p>
+      <p style="margin:0 0 8px"><span class="n">2</span>Veja seu resultado e libere o plano por R$ 14,90 no Pix</p>
       <p style="margin:0 0 8px"><span class="n">3</span>Abra o e-mail e crie sua senha</p>
-      <p style="margin:0"><span class="n">4</span>Faça sua avaliação e comece o dia 1</p>
+      <p style="margin:0"><span class="n">4</span>Comece o dia 1 com o seu treinador</p>
     </div>
-    <form class="card" id="f" novalidate>
-      <span class="tag">Pagamento único</span>
-      <div class="big">R$ 14,90 <small>no Pix</small></div>
-      <p class="fine" style="margin:0 0 6px">Sem mensalidade. Acesso ao plano de 21 dias.</p>
-      <label><span>Seu nome</span><input id="nome" name="nome" autocomplete="name" maxlength="60" placeholder="Ex.: Júlio César Souza" required></label>
-      <label><span>Como prefere ser chamado(a)?</span><input id="apelido" name="apelido" autocomplete="nickname" maxlength="30" placeholder="Ex.: Júlio, Ju, Seu Júlio"></label>
-      <label><span>Seu melhor e-mail (o acesso chega nele)</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="voce@email.com" required></label>
-      <p class="err" id="err" role="alert"></p>
-      <button class="btn" id="go" type="submit" style="width:100%;margin-top:6px">Ir para o pagamento</button>
-      <p class="fine">Você será levado ao checkout seguro da InfinitePay. Escolha <b>Pix</b> na tela de pagamento.</p>
-    </form>
+    <div class="card">
+      <span class="tag">Teste grátis</span>
+      <div class="big" style="font-size:clamp(40px,8vw,56px)">1 minuto</div>
+      <p class="fine" style="margin:0 0 14px">Responda, veja seu IMC, sua gordura estimada e o dia 1 do seu plano. Se gostar, libera os 21 dias por <b style="color:var(--ink)">R$ 14,90</b> no Pix.</p>
+      <a class="btn" href="app/#teste" style="width:100%">Fazer o teste grátis</a>
+      <p class="fine">Pagamento único, sem mensalidade. O acesso chega no seu e-mail.</p>
+    </div>
   </div>
 </section>
 
@@ -189,7 +185,7 @@ footer{border-top:1px solid var(--line);padding:30px 20px 100px;text-align:cente
   <p style="margin:8px 0 0"><a href="app/">Já comprei · Entrar no app</a></p>
 </footer>
 
-<div class="sticky"><div><b>R$ 14,90</b> <span style="color:var(--mut);font-size:14px">no Pix</span></div><a class="btn sm" href="#comprar">Quero meu plano</a></div>
+<div class="sticky"><div><b>R$ 14,90</b> <span style="color:var(--mut);font-size:14px">no Pix</span></div><a class="btn sm" href="app/#teste">Fazer o teste grátis</a></div>
 
 <script>
 {
@@ -199,26 +195,6 @@ document.querySelectorAll('.sw button').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));
   const v=b.dataset.v;vid.pause();vid.poster='assets/poster-'+v+'.jpg';vid.src='assets/video-'+v+'.mp4';vid.load();
 }));
-const f=document.getElementById('f'),err=document.getElementById('err'),go=document.getElementById('go');
-const nome=document.getElementById('nome'),ap=document.getElementById('apelido'),em=document.getElementById('email');
-nome.addEventListener('input',()=>{ap.placeholder=nome.value.trim().split(/\s+/)[0]||'Ex.: Júlio, Ju, Seu Júlio'});
-f.addEventListener('submit',async e=>{
-  e.preventDefault();err.textContent='';
-  const n=nome.value.trim(),m=em.value.trim().toLowerCase();
-  if(n.length<2){err.textContent='Digite seu nome.';nome.focus();return}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){err.textContent='Digite um e-mail válido. O acesso chega nele.';em.focus();return}
-  go.disabled=true;go.textContent='Gerando seu pagamento...';
-  try{
-    const r=await fetch(API+'comprar',{method:'POST',body:new URLSearchParams({nome:n,apelido:ap.value.trim(),email:m})});
-    const j=await r.json();
-    if(j.ok&&j.url&&/^https:\/\//.test(j.url)){
-      try{localStorage.setItem('shapeCompra',JSON.stringify({nome:n,apelido:ap.value.trim(),email:m}))}catch(_){}
-      location.href=j.url;return;
-    }
-    err.textContent=j.erro||'Não foi possível gerar o pagamento. Tente de novo.';
-  }catch(_){err.textContent='Sem conexão com o servidor. Confira sua internet e tente de novo.'}
-  go.disabled=false;go.textContent='Ir para o pagamento';
-});
 }
 </script>
 </body>
