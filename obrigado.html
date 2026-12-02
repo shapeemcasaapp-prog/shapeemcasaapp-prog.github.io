@@ -48,5 +48,6 @@ try{const c=JSON.parse(localStorage.getItem('shapeCompra')||'null');
   if(c.email)document.getElementById('em').textContent=c.email;}}catch(_){}
 }
 </script>
+<script>function scEv(n){try{var L=localStorage,s=L.getItem('sc_sid');if(!s){s=Math.random().toString(36).slice(2,10);L.setItem('sc_sid',s)}var q=new URLSearchParams(location.search),o=q.get('utm_source')||(q.get('fbclid')?'facebook':'');if(!o&&document.referrer){try{var h=new URL(document.referrer).hostname;if(h.indexOf('github.io')<0)o=/facebook|instagram|fb\./.test(h)?'facebook':h}catch(e){}}if(o)L.setItem('sc_src',o);o=L.getItem('sc_src')||'direto';var d=new Date().toISOString().slice(0,10),k='sc_ev_'+n+'_'+d;if(L.getItem(k))return;L.setItem(k,1);var b=new URLSearchParams({e:n,s:s,src:o,p:location.pathname});var u='https://script.google.com/macros/s/AKfycbxxOjmfpasR7qjqnx5K3himbUCjYSjeQlxgBI4a2UMMePH_JpiQMTOmCx_9ZSG4HSMX/exec?r=ev';if(navigator.sendBeacon&&navigator.sendBeacon(u,b))return;fetch(u,{method:'POST',body:b,keepalive:true}).catch(function(){})}catch(e){}}scEv('pagina_obrigado');</script>
 </body>
 </html>
