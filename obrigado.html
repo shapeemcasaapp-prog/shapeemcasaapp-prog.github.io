@@ -40,6 +40,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:5
 </main>
 <script>
 {
+try{const c0=JSON.parse(localStorage.getItem('shapeCompra')||'null')||{};const q=new URLSearchParams(location.search);
+ const b=new URLSearchParams({order_nsu:q.get('order_nsu')||c0.order_nsu||'',transaction_nsu:q.get('transaction_nsu')||q.get('transaction_id')||'',slug:q.get('slug')||q.get('invoice_slug')||''});
+ if(b.get('order_nsu'))fetch('https://script.google.com/macros/s/AKfycbxxOjmfpasR7qjqnx5K3himbUCjYSjeQlxgBI4a2UMMePH_JpiQMTOmCx_9ZSG4HSMX/exec?r=verificar',{method:'POST',body:b}).catch(()=>{});}catch(_){}
 try{const c=JSON.parse(localStorage.getItem('shapeCompra')||'null');
  if(c){const n=(c.apelido||c.nome||'').split(' ')[0];if(n)document.getElementById('t').textContent='Pagamento recebido, '+n+'!';
   if(c.email)document.getElementById('em').textContent=c.email;}}catch(_){}
