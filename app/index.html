@@ -141,6 +141,7 @@ const anim=k=>`<div class="anim"><img alt="" src="${img(k,'inicio')}" onerror="t
 /* ---------- acesso (login) ---------- */
 const API='https://script.google.com/macros/s/AKfycbxxOjmfpasR7qjqnx5K3himbUCjYSjeQlxgBI4a2UMMePH_JpiQMTOmCx_9ZSG4HSMX/exec?r=';
 const post=(p,b)=>fetch(API+p,{method:'POST',body:new URLSearchParams(b)}).then(r=>r.json());
+function scEv(n){try{var L=localStorage,s=L.getItem('sc_sid');if(!s){s=Math.random().toString(36).slice(2,10);L.setItem('sc_sid',s)}var q=new URLSearchParams(location.search),o=q.get('utm_source')||(q.get('fbclid')?'facebook':'');if(!o&&document.referrer){try{var h=new URL(document.referrer).hostname;if(h.indexOf('github.io')<0)o=/facebook|instagram|fb\./.test(h)?'facebook':h}catch(e){}}if(o)L.setItem('sc_src',o);o=L.getItem('sc_src')||'direto';var d=new Date().toISOString().slice(0,10),k='sc_ev_'+n+'_'+d;if(L.getItem(k))return;L.setItem(k,1);var b=new URLSearchParams({e:n,s:s,src:o,p:location.pathname});var u='https://script.google.com/macros/s/AKfycbxxOjmfpasR7qjqnx5K3himbUCjYSjeQlxgBI4a2UMMePH_JpiQMTOmCx_9ZSG4HSMX/exec?r=ev';if(navigator.sendBeacon&&navigator.sendBeacon(u,b))return;fetch(u,{method:'POST',body:b,keepalive:true}).catch(function(){})}catch(e){}}
 const authShell=(title,sub,body)=>`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q"><h2>${title}</h2><p class="mut">${sub}</p>${body}</div>`;
 function setSession(j){S.sessao=j.sessao;S.email=j.email;
   if(!(S.a&&S.plan)&&j.quiz){try{const a=JSON.parse(j.quiz);if(a&&a.altura&&a.nivel&&a.local){S.a=a;S.plan=makePlan(a);S.done={};S.start=Date.now();S.pesos=[{d:Date.now(),v:a.peso}]}}catch(e){}}
@@ -533,9 +534,11 @@ function funnelWelcome(){
   <p class="mut" style="margin:6px 0 0">Responda perguntas rápidas. Você vê seu IMC, sua gordura corporal estimada e o seu plano de 21 dias pronto.</p>
   <ul class="plain mut"><li>Sem academia e sem equipamento (ou com halteres)</li><li>Treinos de 15 a 45 minutos</li><li>Para homens e mulheres, do iniciante ao avançado</li></ul>
   <button class="btn" id="go">Começar o teste grátis</button><p class="fine" style="text-align:center">Já comprou? <a href="./" style="color:var(--acc)">Entrar no app</a></p></div>`;
-  $('#go').onclick=()=>{qi=0;ans={};quiz()};
+  scEv('teste_abriu');
+  $('#go').onclick=()=>{scEv('teste_comecou');qi=0;ans={};quiz()};
 }
 function resultFunnel(){
+  scEv('teste_resultado');
   TABS.classList.add('hide');
   const a=S.a,c=calc(a);
   const pos=Math.max(2,Math.min(98,(c.imc-15)/(40-15)*100));
@@ -573,6 +576,7 @@ function resultFunnel(){
     const n=bn.value.trim(),m=be.value.trim().toLowerCase();$('#berr').textContent='';
     if(n.length<2){$('#berr').textContent='Digite seu nome.';bn.focus();return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){$('#berr').textContent='Digite um e-mail válido. O acesso chega nele.';be.focus();return}
+    scEv('clicou_pagar');
     bt.disabled=true;bt.textContent='Gerando seu pagamento...';
     try{const j=await post('comprar',{nome:n,apelido:ba.value.trim(),email:m,quiz:JSON.stringify(S.a)});
       if(j.ok&&j.url&&/^https:\/\//.test(j.url)){S.nome=n;S.apelido=ba.value.trim()||n.split(/\s+/)[0];S.email=m;save();
