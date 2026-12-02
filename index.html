@@ -102,7 +102,6 @@ footer{border-top:1px solid var(--line);padding:30px 20px 100px;text-align:cente
   </div>
   <div>
     <div class="phone"><video id="vid" src="assets/video-ela.mp4" poster="assets/poster-ela.jpg" controls playsinline preload="metadata" aria-label="Vídeo explicando o app Shape em Casa"></video></div>
-    <div class="sw" role="group" aria-label="Versão do vídeo"><button type="button" data-v="ela" class="on">Versão feminina</button><button type="button" data-v="ele">Versão masculina</button></div>
   </div>
 </section>
 
@@ -187,15 +186,5 @@ footer{border-top:1px solid var(--line);padding:30px 20px 100px;text-align:cente
 
 <div class="sticky"><div><b>R$ 14,90</b> <span style="color:var(--mut);font-size:14px">no Pix</span></div><a class="btn sm" href="app/#teste">Fazer o teste grátis</a></div>
 
-<script>
-{
-const API='https://escolamisticaia.app.n8n.cloud/webhook/shape/';
-const vid=document.getElementById('vid');
-document.querySelectorAll('.sw button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));
-  const v=b.dataset.v;vid.pause();vid.poster='assets/poster-'+v+'.jpg';vid.src='assets/video-'+v+'.mp4';vid.load();
-}));
-}
-</script>
 </body>
 </html>
