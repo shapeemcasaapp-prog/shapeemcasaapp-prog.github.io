@@ -139,7 +139,7 @@ const img=(k,t)=>`img/${S.a&&S.a.sexo==='f'?'f':'m'}/${k}_${t}.jpg`;
 const anim=k=>`<div class="anim"><img alt="" src="${img(k,'inicio')}" onerror="this.onerror=null;this.src=this.src.replace('/f/','/m/')"><img class="b" alt="" src="${img(k,'fim')}" onerror="this.onerror=null;this.src=this.src.replace('/f/','/m/')"></div>`;
 
 /* ---------- acesso (login) ---------- */
-const API='https://escolamisticaia.app.n8n.cloud/webhook/shape/';
+const API='https://script.google.com/macros/s/AKfycbxxOjmfpasR7qjqnx5K3himbUCjYSjeQlxgBI4a2UMMePH_JpiQMTOmCx_9ZSG4HSMX/exec?r=';
 const post=(p,b)=>fetch(API+p,{method:'POST',body:new URLSearchParams(b)}).then(r=>r.json());
 const authShell=(title,sub,body)=>`<div class="top"><div class="logo">SHAPE <b>EM CASA</b></div></div><div class="wrap q"><h2>${title}</h2><p class="mut">${sub}</p>${body}</div>`;
 function setSession(j){S.sessao=j.sessao;S.email=j.email;
@@ -218,9 +218,8 @@ const ncKey=(t,v)=>'sv2_'+v+'_'+t+'_'+(nick()||'').toLowerCase();
 function nameClip(t,v){const k=ncKey(t,v);if(NC[k])return NC[k];try{const c=localStorage.getItem(k);if(c)return NC[k]={url:c}}catch(e){}return null}
 async function fetchName(t,v){
   if(!S.sessao||nameClip(t,v))return;const k=ncKey(t,v);
-  try{const r=await fetch(API+'voz',{method:'POST',body:new URLSearchParams({sessao:S.sessao,voz:v,tipo:t})});if(!r.ok)return;
-    const b=await r.blob();if(b.size<1500)return;
-    const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
+  try{const j=await post('voz',{sessao:S.sessao,voz:v,tipo:t});if(!j||!j.ok||!j.audio||j.audio.length<2000)return;
+    const url='data:audio/mpeg;base64,'+j.audio;
     NC[k]={url};try{localStorage.setItem(k,url)}catch(e){}}catch(e){}
 }
 const exKey=(k,c)=>c&&c.low&&(k==='polichinelo'||k==='escalador')?'ex_'+k+'_low':'ex_'+k;
@@ -577,7 +576,7 @@ function resultFunnel(){
     bt.disabled=true;bt.textContent='Gerando seu pagamento...';
     try{const j=await post('comprar',{nome:n,apelido:ba.value.trim(),email:m,quiz:JSON.stringify(S.a)});
       if(j.ok&&j.url&&/^https:\/\//.test(j.url)){S.nome=n;S.apelido=ba.value.trim()||n.split(/\s+/)[0];S.email=m;save();
-        try{localStorage.setItem('shapeCompra',JSON.stringify({nome:n,apelido:S.apelido,email:m}))}catch(e){}
+        try{localStorage.setItem('shapeCompra',JSON.stringify({nome:n,apelido:S.apelido,email:m,order_nsu:j.order_nsu||''}))}catch(e){}
         location.href=j.url;return}
       $('#berr').textContent=j.erro||'Não foi possível gerar o pagamento. Tente de novo.'}
     catch(e){$('#berr').textContent='Sem conexão. Confira sua internet e tente de novo.'}
